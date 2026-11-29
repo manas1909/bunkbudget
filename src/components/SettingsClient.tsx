@@ -21,6 +21,7 @@ import {
   Upload,
 } from "lucide-react";
 import {
+  clearAllLocalData,
   exportJsonBackup,
   exportSemesterCsv,
   type Semester,
@@ -29,6 +30,7 @@ import {
 import {
   apiJson,
   downloadBlobFile,
+  readAndParseBackupFile,
   shareFileOrDownload,
 } from "@/lib/client-utils";
 import { AppShell } from "./AppShell";
@@ -69,6 +71,8 @@ function SettingsBody({
   );
   const [restoring, setRestoring] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [confirmEraseData, setConfirmEraseData] = useState(false);
+  const [erasing, setErasing] = useState(false);
 
   useEffect(() => {
     setMinPct(String(state.settings.minPercentage));
@@ -178,8 +182,7 @@ function SettingsBody({
     if (!file) return;
     setRestoring(true);
     try {
-      const text = await file.text();
-      const parsed = JSON.parse(text);
+      const parsed = await readAndParseBackupFile(file);
       await apiJson("/api/backup/import", {
         method: "POST",
         body: JSON.stringify(parsed),
@@ -194,6 +197,23 @@ function SettingsBody({
     } finally {
       setRestoring(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  }
+
+  async function handleEraseAllData() {
+    setErasing(true);
+    try {
+      await clearAllLocalData();
+      setConfirmEraseData(false);
+      await refreshWorkspace();
+      showToast("All on-device data erased");
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : "Failed to erase device data",
+        "error"
+      );
+    } finally {
+      setErasing(false);
     }
   }
 
@@ -662,6 +682,42 @@ function SettingsBody({
             <Upload className="h-3.5 w-3.5" strokeWidth={1.75} />
             {restoring ? "Restoring..." : "Restore from JSON Backup"}
           </button>
+        </div>
+
+        <div className="mt-4 flex flex-col gap-3 border-t border-[var(--border)] pt-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-xs text-[var(--ink-secondary)]">
+            Using a shared or lab computer? Permanently wipe all semesters,
+            subjects, logs, and settings from this browser.
+          </p>
+          {confirmEraseData ? (
+            <div className="flex shrink-0 items-center gap-1.5">
+              <button
+                type="button"
+                disabled={erasing}
+                onClick={handleEraseAllData}
+                className="h-9 rounded-lg bg-[var(--danger-bar)] px-3 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-60 sm:h-8"
+              >
+                {erasing ? "Erasing..." : "Confirm Erase"}
+              </button>
+              <button
+                type="button"
+                disabled={erasing}
+                onClick={() => setConfirmEraseData(false)}
+                className="h-9 rounded-lg border border-[var(--border)] px-3 text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] sm:h-8"
+              >
+                Cancel
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setConfirmEraseData(true)}
+              className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[var(--danger-border)] bg-[var(--danger-bg)] px-3 text-xs font-semibold text-[var(--danger-ink)] hover:opacity-90 active:scale-[0.98] sm:h-8"
+            >
+              <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+              Erase All Device Data
+            </button>
+          )}
         </div>
       </section>
 

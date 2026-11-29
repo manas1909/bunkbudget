@@ -38,7 +38,13 @@ export function ShareTimetableDialog({
         const token = await encodeSharedTimetable(payload);
         if (cancelled) return;
         const origin =
-          typeof window !== "undefined" ? window.location.origin : "";
+          typeof window !== "undefined" &&
+          /^https?:\/\//i.test(window.location.origin)
+            ? window.location.origin
+            : "";
+        if (!origin) {
+          throw new Error("Share links require an HTTP or HTTPS origin");
+        }
         setShareUrl(`${origin}/#tt=${token}`);
         setError("");
       } catch (err) {

@@ -3,7 +3,7 @@
 import React, { useRef, useState } from "react";
 import { BookOpen, Upload } from "lucide-react";
 import type { Semester } from "@/lib/repository";
-import { apiJson } from "@/lib/client-utils";
+import { apiJson, readAndParseBackupFile } from "@/lib/client-utils";
 import { useToast } from "./ToastProvider";
 
 export function OnboardingView({ onDone }: { onDone: () => void }) {
@@ -46,8 +46,7 @@ export function OnboardingView({ onDone }: { onDone: () => void }) {
     setRestoring(true);
     setError("");
     try {
-      const text = await file.text();
-      const parsed = JSON.parse(text);
+      const parsed = await readAndParseBackupFile(file);
       await apiJson("/api/backup/import", {
         method: "POST",
         body: JSON.stringify(parsed),

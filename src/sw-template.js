@@ -44,10 +44,24 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("message", (event) => {
+  if (!event.source || !("url" in event.source)) return;
+  try {
+    const sourceOrigin = new URL(event.source.url).origin;
+    if (sourceOrigin !== self.location.origin) return;
+  } catch {
+    return;
+  }
+
   if (event.data && event.data.type === "SKIP_WAITING") {
     self.skipWaiting();
   }
 });
+
+function isCacheableResponse(response) {
+  return Boolean(
+    response && response.status === 200 && response.type === "basic"
+  );
+}
 
 function isCacheableStaticAsset(url) {
   return (
@@ -55,9 +69,7 @@ function isCacheableStaticAsset(url) {
     url.pathname.startsWith("/icons/") ||
     url.pathname === "/icon.svg" ||
     url.pathname === "/manifest.webmanifest" ||
-    url.pathname === "/og-image.png" ||
-    url.origin === "https://fonts.googleapis.com" ||
-    url.origin === "https://fonts.gstatic.com"
+    url.pathname === "/og-image.png"
   );
 }
 
@@ -66,29 +78,20 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
-  if (
-    url.protocol !== "http:" &&
-    url.protocol !== "https:"
-  ) {
+  if (url.protocol !== "http:" && url.protocol !== "https:") {
     return;
   }
 
-  // Never intercept Vercel analytics or external non-font origins
+  // Strictly restrict Service Worker caching/interception to same-origin non-analytics paths
+  if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/_vercel/")) return;
-  if (
-    url.origin !== self.location.origin &&
-    url.origin !== "https://fonts.googleapis.com" &&
-    url.origin !== "https://fonts.gstatic.com"
-  ) {
-    return;
-  }
 
   // Navigation requests: Network-first with offline cache fallback
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          if (response && response.ok) {
+          if (isCacheableResponse(response)) {
             const copy = response.clone();
             const cacheKey = new URL(url.pathname, self.location.origin).href;
             caches
@@ -109,14 +112,14 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Static assets & fonts: Stale-while-revalidate / Cache-first
+  // Static assets: Stale-while-revalidate / Cache-first
   if (isCacheableStaticAsset(url)) {
     event.respondWith(
       caches.open(CACHE_VERSION).then(async (cache) => {
         const cached = await cache.match(request);
         const networkPromise = fetch(request)
           .then((response) => {
-            if (response && response.ok) {
+            if (isCacheableResponse(response)) {
               cache.put(request, response.clone());
             }
             return response;

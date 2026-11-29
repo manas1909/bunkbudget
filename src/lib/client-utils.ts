@@ -331,6 +331,23 @@ export async function apiJson<T>(
   }
 }
 
+export const MAX_BACKUP_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
+
+export async function readAndParseBackupFile(file: File): Promise<unknown> {
+  if (file.size > MAX_BACKUP_FILE_BYTES) {
+    throw new Error("Backup file exceeds the 5 MB size limit");
+  }
+  const text = await file.text();
+  if (text.length > MAX_BACKUP_FILE_BYTES) {
+    throw new Error("Backup file exceeds the 5 MB size limit");
+  }
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error("Invalid backup JSON file");
+  }
+}
+
 export function downloadBlobFile(
   content: string,
   filename: string,

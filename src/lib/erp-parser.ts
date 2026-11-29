@@ -1,3 +1,5 @@
+import { stripUnsafeChars } from "./validation";
+
 export interface ParsedErpSubject {
   courseCode: string;
   courseName: string;
@@ -11,12 +13,15 @@ export interface ParsedErpSubject {
   warning: string | null;
 }
 
+const MAX_ERP_PASTE_CHARS = 200_000;
+const MAX_ERP_SUBJECTS = 50;
+const MAX_OPENING_COUNT = 500;
 const COURSE_CODE_RE = /^[A-Z]{2,5}\d{3,6}[A-Z]?$/i;
 const INT_RE = /^\d+$/;
 const NUM_RE = /^\d+(?:\.\d+)?$/;
 
 function cleanCell(value: string): string {
-  return value.replace(/\s+/g, " ").trim();
+  return stripUnsafeChars(value).replace(/\s+/g, " ").trim();
 }
 
 function cleanFaculty(value: string): string {
@@ -74,7 +79,7 @@ function parseIntCell(value: string | undefined): number {
   if (!value) return 0;
   const parsed = Number.parseInt(value.trim(), 10);
   if (!Number.isFinite(parsed) || parsed < 0) return 0;
-  return parsed;
+  return Math.min(parsed, MAX_OPENING_COUNT);
 }
 
 function buildWarning(
@@ -114,8 +119,8 @@ function parseTabbedRow(cells: string[]): ParsedErpSubject | null {
   }
   if (codeIdx === -1) return null;
 
-  const courseCode = cells[codeIdx].toUpperCase();
-  const courseName = cells[codeIdx + 1] ?? "";
+  const courseCode = cleanCell(cells[codeIdx]).slice(0, 32).toUpperCase();
+  const courseName = cleanCell(cells[codeIdx + 1] ?? "").slice(0, 120);
   if (!courseName) return null;
 
   // Expected ERP columns after courseName:
@@ -125,7 +130,7 @@ function parseTabbedRow(cells: string[]): ParsedErpSubject | null {
     cursor += 1; // skip Total Sessions
   }
 
-  const facultyName = cleanFaculty(cells[cursor] ?? "");
+  const facultyName = cleanFaculty(cells[cursor] ?? "").slice(0, 120);
   cursor += 1;
 
   const openingPresent = parseIntCell(cells[cursor]);
@@ -188,12 +193,15 @@ function parseWhitespaceLines(raw: string): ParsedErpSubject[] {
     const middle = tokens.slice(codeIdx + 1, numStart);
     // Split middle on first integer token (Total Sessions) if present
     const sessionsIdx = middle.findIndex((t) => INT_RE.test(t));
-    const courseName =
+    const courseName = cleanCell(
       sessionsIdx > 0
         ? middle.slice(0, sessionsIdx).join(" ")
-        : middle.join(" ");
+        : middle.join(" ")
+    ).slice(0, 120);
     const facultyName =
-      sessionsIdx > 0 ? cleanFaculty(middle.slice(sessionsIdx + 1).join(" ")) : "";
+      sessionsIdx > 0
+        ? cleanFaculty(middle.slice(sessionsIdx + 1).join(" ")).slice(0, 120)
+        : "";
     if (!courseName) continue;
 
     const openingPresent = parseIntCell(nums[0]);
@@ -203,7 +211,7 @@ function parseWhitespaceLines(raw: string): ParsedErpSubject[] {
     const erpTotalCount = nums[4] !== undefined ? parseIntCell(nums[4]) : null;
 
     results.push({
-      courseCode: tokens[codeIdx].toUpperCase(),
+      courseCode: cleanCell(tokens[codeIdx]).slice(0, 32).toUpperCase(),
       courseName,
       facultyName,
       openingPresent,
@@ -230,18 +238,21 @@ function parseWhitespaceLines(raw: string): ParsedErpSubject[] {
  * including quoted multi-line course/faculty cells, or whitespace-separated fallback).
  */
 export function parseErpTableText(raw: string): ParsedErpSubject[] {
-  const trimmed = raw.trim();
-  if (!trimmed) return [];
+  const bounded = stripUnsafeChars(raw).slice(0, MAX_ERP_PASTE_CHARS).trim();
+  if (!bounded) return [];
 
-  if (trimmed.includes("\t")) {
-    const tsvRows = parseTsvRows(trimmed);
+  if (bounded.includes("\t")) {
+    const tsvRows = parseTsvRows(bounded);
     const parsed: ParsedErpSubject[] = [];
     for (const row of tsvRows) {
       const item = parseTabbedRow(row);
-      if (item) parsed.push(item);
+      if (item) {
+        parsed.push(item);
+        if (parsed.length >= MAX_ERP_SUBJECTS) break;
+      }
     }
     if (parsed.length > 0) return parsed;
   }
 
-  return parseWhitespaceLines(trimmed);
+  return parseWhitespaceLines(bounded).slice(0, MAX_ERP_SUBJECTS);
 }

@@ -1,14 +1,28 @@
 import { z } from "zod";
-import { timeStringSchema } from "./validation";
+import { stripUnsafeChars, timeStringSchema } from "./validation";
 import type { WorkspaceState } from "./repository";
 
 const MAX_ENCODED_TOKEN_LENGTH = 16_384;
 const MAX_DECODED_BYTES = 65_536;
 
+function cleanSharedText(maxLen: number) {
+  return z
+    .string()
+    .transform((v) => stripUnsafeChars(v).trim())
+    .pipe(z.string().max(maxLen));
+}
+
+function cleanRequiredSharedText(maxLen: number, message: string) {
+  return z
+    .string()
+    .transform((v) => stripUnsafeChars(v).trim())
+    .pipe(z.string().min(1, message).max(maxLen));
+}
+
 export const sharedSubjectSchema = z.object({
-  courseCode: z.string().trim().min(1).max(32),
-  courseName: z.string().trim().min(1).max(120),
-  facultyName: z.string().trim().max(120).optional().default(""),
+  courseCode: cleanRequiredSharedText(32, "Course code is required"),
+  courseName: cleanRequiredSharedText(120, "Course name is required"),
+  facultyName: cleanSharedText(120).optional().default(""),
   plannedSessions: z.number().int().min(1).max(500).nullable().optional().default(null),
   excludeFromOverall: z.boolean().optional().default(false),
 });
@@ -26,14 +40,14 @@ export const sharedSlotSchema = z.object({
     )
     .optional()
     .default(""),
-  slotLabel: z.string().trim().max(40).optional().default("Lecture"),
+  slotLabel: cleanSharedText(40).optional().default("Lecture"),
   sessionCount: z.number().int().min(1).max(6).optional().default(1),
 });
 
 export const sharedTimetableSchema = z
   .object({
-    name: z.string().trim().min(1, "Semester name is required").max(80),
-    academicYear: z.string().trim().max(40).optional().default(""),
+    name: cleanRequiredSharedText(80, "Semester name is required"),
+    academicYear: cleanSharedText(40).optional().default(""),
     subjects: z.array(sharedSubjectSchema).min(1).max(50),
     slots: z.array(sharedSlotSchema).max(200),
   })
@@ -41,7 +55,7 @@ export const sharedTimetableSchema = z
     for (let i = 0; i < data.slots.length; i += 1) {
       if (data.slots[i].subjectIndex >= data.subjects.length) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: "custom",
           message: `Timetable slot ${i + 1} references missing subject`,
           path: ["slots", i, "subjectIndex"],
         });

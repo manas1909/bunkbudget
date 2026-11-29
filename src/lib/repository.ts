@@ -9,6 +9,7 @@ import {
   type SubjectWithStats,
 } from "./attendance-math";
 import {
+  deleteDb,
   openDb,
   reqToPromise,
   STORE_ATTENDANCE_LOGS,
@@ -1234,8 +1235,18 @@ export async function exportJsonBackup(): Promise<BackupPayload> {
   };
 }
 
-function escapeCsvCell(value: string | number | null | undefined): string {
-  const str = value === null || value === undefined ? "" : String(value);
+function escapeCsvCell(
+  value: string | number | null | undefined,
+  neutralizeFormula = true
+): string {
+  let str = value === null || value === undefined ? "" : String(value);
+  if (
+    neutralizeFormula &&
+    typeof value === "string" &&
+    /^[\s]*[=+\-@\t\r]/.test(str)
+  ) {
+    str = `'${str}`;
+  }
   if (/[",\n\r]/.test(str)) {
     return `"${str.replace(/"/g, '""')}"`;
   }
@@ -1284,8 +1295,8 @@ export async function exportSemesterCsv(semesterId: number): Promise<string> {
         s.stats.notEntered,
         s.stats.cancelled,
         s.stats.totalHeld,
-        escapeCsvCell(formatPercentage(s.stats.strictPercentage)),
-        escapeCsvCell(formatPercentage(s.stats.odMlPercentage)),
+        escapeCsvCell(formatPercentage(s.stats.strictPercentage), false),
+        escapeCsvCell(formatPercentage(s.stats.odMlPercentage), false),
       ].join(",")
     );
   }
@@ -1302,8 +1313,8 @@ export async function exportSemesterCsv(semesterId: number): Promise<string> {
       overall.notEntered,
       overall.cancelled,
       overall.totalHeld,
-      escapeCsvCell(formatPercentage(overall.strictPercentage)),
-      escapeCsvCell(formatPercentage(overall.odMlPercentage)),
+      escapeCsvCell(formatPercentage(overall.strictPercentage), false),
+      escapeCsvCell(formatPercentage(overall.odMlPercentage), false),
     ].join(",")
   );
 
@@ -1512,4 +1523,19 @@ export async function importSharedTimetable(
     subjectCount: createdSubjectIds.length,
     slotCount,
   };
+}
+
+export async function clearAllLocalData(): Promise<void> {
+  await deleteDb();
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.removeItem(THEME_STORAGE_KEY);
+    } catch {
+      // Ignore storage access errors
+    }
+  }
+  if (typeof document !== "undefined") {
+    document.documentElement.classList.remove("dark");
+    document.documentElement.style.colorScheme = "light";
+  }
 }

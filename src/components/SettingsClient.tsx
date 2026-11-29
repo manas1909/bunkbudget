@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Archive,
   ArchiveRestore,
@@ -47,6 +48,7 @@ function SettingsBody({
   state: WorkspaceState;
   refreshWorkspace: () => Promise<void>;
 }) {
+  const router = useRouter();
   const { showToast } = useToast();
   const { canInstall, isInstalled, isIos, promptInstall, storagePersisted } =
     usePwa();
@@ -207,6 +209,7 @@ function SettingsBody({
       setConfirmEraseData(false);
       await refreshWorkspace();
       showToast("All on-device data erased");
+      router.push("/");
     } catch (err) {
       showToast(
         err instanceof Error ? err.message : "Failed to erase device data",
@@ -319,7 +322,7 @@ function SettingsBody({
           <button
             type="button"
             onClick={() => setGuideOpen(true)}
-            className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3.5 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--surface-hover)] active:scale-[0.98] sm:h-9"
+            className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3.5 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--surface-hover)] active:scale-[0.98] sm:h-9"
           >
             <BookOpen className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.75} />
             Open Guide
@@ -349,7 +352,7 @@ function SettingsBody({
                 max={100}
                 value={minPct}
                 onChange={(e) => setMinPct(e.target.value)}
-                className="h-10 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 font-mono text-sm tabular-nums text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none sm:h-9"
+                className="h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 font-mono text-sm tabular-nums text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none sm:h-9"
               />
               <p className="mt-1 text-xs text-[var(--ink-muted)]">
                 Subjects below this show danger recovery alerts.
@@ -371,7 +374,7 @@ function SettingsBody({
                 max={100}
                 value={targetPct}
                 onChange={(e) => setTargetPct(e.target.value)}
-                className="h-10 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 font-mono text-sm tabular-nums text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none sm:h-9"
+                className="h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 font-mono text-sm tabular-nums text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none sm:h-9"
               />
               <p className="mt-1 text-xs text-[var(--ink-muted)]">
                 Buffer zone between minimum and target shows amber warnings.
@@ -398,7 +401,7 @@ function SettingsBody({
           <button
             type="submit"
             disabled={savingPolicy}
-            className="h-10 w-full rounded-lg bg-[var(--accent)] px-4 text-sm font-semibold text-white hover:bg-[var(--accent-hover)] disabled:opacity-60 active:scale-[0.98] sm:h-9 sm:w-auto"
+            className="h-11 w-full rounded-lg bg-[var(--accent)] px-4 text-sm font-semibold text-white hover:bg-[var(--accent-hover)] disabled:opacity-60 active:scale-[0.98] sm:h-9 sm:w-auto"
           >
             {savingPolicy ? "Saving..." : "Save Policy"}
           </button>
@@ -419,7 +422,7 @@ function SettingsBody({
           <button
             type="button"
             onClick={() => setNewSemOpen(true)}
-            className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--surface-hover)] sm:h-8"
+            className="inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--surface-hover)] sm:h-8"
           >
             <Plus className="h-3.5 w-3.5" strokeWidth={2} />
             New Semester
@@ -443,26 +446,26 @@ function SettingsBody({
                       type="text"
                       value={editSemName}
                       onChange={(e) => setEditSemName(e.target.value)}
-                      className="h-9 min-w-[140px] flex-1 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 text-sm text-[var(--ink)] sm:h-8 sm:flex-none"
+                      className="h-11 min-w-[140px] flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 text-sm text-[var(--ink)] sm:h-8 sm:flex-none"
                     />
                     <input
                       type="text"
                       placeholder="Academic year"
                       value={editSemYear}
                       onChange={(e) => setEditSemYear(e.target.value)}
-                      className="h-9 min-w-[110px] flex-1 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 text-sm text-[var(--ink)] sm:h-8 sm:flex-none"
+                      className="h-11 min-w-[110px] flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 text-sm text-[var(--ink)] sm:h-8 sm:flex-none"
                     />
                     <button
                       type="button"
                       onClick={() => handleRenameSemester(sem)}
-                      className="h-9 rounded-md bg-[var(--accent)] px-3 text-xs font-semibold text-white sm:h-8"
+                      className="h-11 rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-white sm:h-8"
                     >
                       Save
                     </button>
                     <button
                       type="button"
                       onClick={() => setEditingSemId(null)}
-                      className="h-9 rounded-md border border-[var(--border)] px-2.5 text-xs text-[var(--ink-secondary)] sm:h-8"
+                      className="h-11 rounded-lg border border-[var(--border)] px-2.5 text-xs text-[var(--ink-secondary)] sm:h-8"
                     >
                       Cancel
                     </button>
@@ -479,12 +482,12 @@ function SettingsBody({
                         </span>
                       )}
                       {state.activeSemester?.id === sem.id && (
-                        <span className="rounded bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-ink)]">
+                        <span className="rounded-md bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-ink)]">
                           Active
                         </span>
                       )}
                       {sem.isArchived && (
-                        <span className="rounded bg-[var(--neutral-bg)] px-2 py-0.5 text-[11px] font-medium text-[var(--neutral-ink)]">
+                        <span className="rounded-md bg-[var(--neutral-bg)] px-2 py-0.5 text-[11px] font-medium text-[var(--neutral-ink)]">
                           Archived
                         </span>
                       )}
@@ -500,14 +503,14 @@ function SettingsBody({
                       setEditSemName(sem.name);
                       setEditSemYear(sem.academicYear);
                     }}
-                    className="h-9 rounded-lg border border-[var(--border)] px-2.5 text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)] sm:h-8"
+                    className="h-11 rounded-lg border border-[var(--border)] px-3 text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)] sm:h-8 sm:px-2.5"
                   >
                     Rename
                   </button>
                   <button
                     type="button"
                     onClick={() => handleToggleArchive(sem)}
-                    className="inline-flex h-9 items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)] sm:h-8"
+                    className="inline-flex h-11 items-center gap-1 rounded-lg border border-[var(--border)] px-3 text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)] sm:h-8 sm:px-2.5"
                   >
                     {sem.isArchived ? (
                       <>
@@ -527,14 +530,14 @@ function SettingsBody({
                       <button
                         type="button"
                         onClick={() => handleDeleteSemester(sem)}
-                        className="h-9 rounded-lg bg-[var(--danger-bar)] px-2.5 text-xs font-semibold text-white sm:h-8"
+                        className="h-11 rounded-lg bg-[var(--danger-bar)] px-3 text-xs font-semibold text-white sm:h-8 sm:px-2.5"
                       >
                         Confirm
                       </button>
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteSemId(null)}
-                        className="h-9 rounded-lg border border-[var(--border)] px-2 text-xs text-[var(--ink-secondary)] sm:h-8"
+                        className="h-11 rounded-lg border border-[var(--border)] px-2.5 text-xs text-[var(--ink-secondary)] sm:h-8 sm:px-2"
                       >
                         Cancel
                       </button>
@@ -544,7 +547,7 @@ function SettingsBody({
                       type="button"
                       onClick={() => setConfirmDeleteSemId(sem.id)}
                       aria-label={`Delete ${sem.name}`}
-                      className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--ink-muted)] hover:border-[var(--danger-border)] hover:bg-[var(--danger-bg)] hover:text-[var(--danger-ink)] sm:h-8 sm:w-8"
+                      className="flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--ink-muted)] hover:border-[var(--danger-border)] hover:bg-[var(--danger-bg)] hover:text-[var(--danger-ink)] sm:h-8 sm:w-8"
                     >
                       <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />
                     </button>
@@ -588,7 +591,7 @@ function SettingsBody({
             <button
               type="button"
               onClick={() => void promptInstall()}
-              className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 text-xs font-semibold text-white hover:bg-[var(--accent-hover)] active:scale-[0.98] sm:h-9"
+              className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 text-xs font-semibold text-white hover:bg-[var(--accent-hover)] active:scale-[0.98] sm:h-9"
             >
               <Download className="h-3.5 w-3.5" strokeWidth={1.75} />
               Install BunkBudget
@@ -624,7 +627,7 @@ function SettingsBody({
             type="button"
             disabled={exporting}
             onClick={handleDownloadJsonBackup}
-            className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--surface-subtle)] disabled:opacity-60 sm:h-9"
+            className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--surface-subtle)] disabled:opacity-60 sm:h-9"
           >
             <Download className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.75} />
             Download Full JSON Backup
@@ -634,7 +637,7 @@ function SettingsBody({
             type="button"
             disabled={exporting}
             onClick={handleShareJsonBackup}
-            className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--surface-subtle)] disabled:opacity-60 sm:h-9"
+            className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--surface-subtle)] disabled:opacity-60 sm:h-9"
           >
             <Share2 className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.75} />
             Share Backup (WhatsApp / Drive)
@@ -645,7 +648,7 @@ function SettingsBody({
               type="button"
               disabled={exporting}
               onClick={handleExportCsv}
-              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--surface-subtle)] disabled:opacity-60 sm:h-9"
+              className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--surface-subtle)] disabled:opacity-60 sm:h-9"
             >
               <FileSpreadsheet
                 className="h-3.5 w-3.5 text-[var(--safe-ink)]"
@@ -659,7 +662,7 @@ function SettingsBody({
             <button
               type="button"
               onClick={() => setShareOpen(true)}
-              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3.5 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--surface-hover)] sm:h-9"
+              className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3.5 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--surface-hover)] sm:h-9"
             >
               <Share2 className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.75} />
               Share Class Timetable
@@ -677,7 +680,7 @@ function SettingsBody({
             type="button"
             disabled={restoring}
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3.5 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--surface-hover)] disabled:opacity-60 sm:h-9"
+            className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3.5 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--surface-hover)] disabled:opacity-60 sm:h-9"
           >
             <Upload className="h-3.5 w-3.5" strokeWidth={1.75} />
             {restoring ? "Restoring..." : "Restore from JSON Backup"}
@@ -695,7 +698,7 @@ function SettingsBody({
                 type="button"
                 disabled={erasing}
                 onClick={handleEraseAllData}
-                className="h-9 rounded-lg bg-[var(--danger-bar)] px-3 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-60 sm:h-8"
+                className="h-11 rounded-lg bg-[var(--danger-bar)] px-3 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-60 sm:h-8"
               >
                 {erasing ? "Erasing..." : "Confirm Erase"}
               </button>
@@ -703,7 +706,7 @@ function SettingsBody({
                 type="button"
                 disabled={erasing}
                 onClick={() => setConfirmEraseData(false)}
-                className="h-9 rounded-lg border border-[var(--border)] px-3 text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] sm:h-8"
+                className="h-11 rounded-lg border border-[var(--border)] px-3 text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] sm:h-8"
               >
                 Cancel
               </button>
@@ -712,7 +715,7 @@ function SettingsBody({
             <button
               type="button"
               onClick={() => setConfirmEraseData(true)}
-              className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[var(--danger-border)] bg-[var(--danger-bg)] px-3 text-xs font-semibold text-[var(--danger-ink)] hover:opacity-90 active:scale-[0.98] sm:h-8"
+              className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[var(--danger-border)] bg-[var(--danger-bg)] px-3 text-xs font-semibold text-[var(--danger-ink)] hover:opacity-90 active:scale-[0.98] sm:h-8"
             >
               <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />
               Erase All Device Data
@@ -746,7 +749,7 @@ function SettingsBody({
               href="https://github.com/manas1909"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3 text-xs font-medium text-[var(--ink)] transition-colors hover:bg-[var(--surface-hover)] active:scale-[0.98] sm:h-8"
+              className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3 text-xs font-medium text-[var(--ink)] transition-colors hover:bg-[var(--surface-hover)] active:scale-[0.98] sm:h-8"
             >
               <Github className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
               <span>GitHub</span>
@@ -759,7 +762,7 @@ function SettingsBody({
               href="https://www.linkedin.com/in/manas1909/"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3 text-xs font-medium text-[var(--ink)] transition-colors hover:bg-[var(--surface-hover)] active:scale-[0.98] sm:h-8"
+              className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3 text-xs font-medium text-[var(--ink)] transition-colors hover:bg-[var(--surface-hover)] active:scale-[0.98] sm:h-8"
             >
               <Linkedin className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
               <span>LinkedIn</span>
@@ -770,7 +773,7 @@ function SettingsBody({
             </a>
             <a
               href="mailto:endcode09@gmail.com"
-              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3 text-xs font-medium text-[var(--ink)] transition-colors hover:bg-[var(--surface-hover)] active:scale-[0.98] sm:h-8"
+              className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3 text-xs font-medium text-[var(--ink)] transition-colors hover:bg-[var(--surface-hover)] active:scale-[0.98] sm:h-8"
             >
               <Mail className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
               <span>Email</span>

@@ -137,6 +137,12 @@ function AppShellInner({
 
   return (
     <div className="min-h-dvh bg-[var(--bg)] text-[var(--ink)]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[var(--accent)] focus:px-3.5 focus:py-2 focus:text-xs focus:font-semibold focus:text-white focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
       {/* Desktop / Laptop Full Sidebar (1024px+) */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-[var(--border)] bg-[var(--surface-subtle)] lg:flex">
         <div className="flex h-14 shrink-0 items-center gap-2.5 border-b border-[var(--border)] px-4">
@@ -285,11 +291,11 @@ function AppShellInner({
         </nav>
 
         <div
-          title="Local SQLite saved"
+          title="Saved on this device"
           className="flex items-center justify-center border-t border-[var(--border)] py-3"
         >
           <Database
-            aria-label="Local SQLite saved"
+            aria-label="Saved on this device"
             className="h-4 w-4 text-[var(--safe-ink)]"
             strokeWidth={1.75}
           />
@@ -435,7 +441,7 @@ function AppShellInner({
                     ? "Switch to light mode"
                     : "Switch to dark mode"
                 }
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)] transition-colors duration-150 hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)] active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)] transition-colors duration-150 hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)] active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:h-9 sm:w-9"
               >
                 {settings.theme === "dark" ? (
                   <Sun className="h-4 w-4" strokeWidth={1.75} />
@@ -448,7 +454,11 @@ function AppShellInner({
         </header>
 
         {/* Page Content */}
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] pt-5 sm:px-6 sm:pt-6 md:pb-10 lg:pb-12">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="mx-auto w-full max-w-5xl flex-1 px-4 pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] pt-5 focus:outline-none sm:px-6 sm:pt-6 md:pb-10 lg:pb-12"
+        >
           {children}
         </main>
       </div>

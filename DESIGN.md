@@ -17,7 +17,7 @@
 - `--border-strong`: `#CFC9BC`
 - `--ink`: `#18181B`
 - `--ink-secondary`: `#52525B`
-- `--ink-muted`: `#71717A`
+- `--ink-muted`: `#5C5C66`
 - `--accent`: `#1D4ED8` (Academic Cobalt)
 - `--accent-hover`: `#1E40AF`
 - `--accent-soft`: `#EFF6FF`
@@ -32,7 +32,7 @@
 - `--border-strong`: `#363D4D`
 - `--ink`: `#F4F4F5`
 - `--ink-secondary`: `#A1A1AA`
-- `--ink-muted`: `#71717A`
+- `--ink-muted`: `#9A9AA6`
 - `--accent`: `#3B82F6`
 - `--accent-hover`: `#60A5FA`
 - `--accent-soft`: `rgba(59, 130, 246, 0.14)`

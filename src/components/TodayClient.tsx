@@ -354,7 +354,7 @@ function TodayBody({
               type="button"
               onClick={() => setSelectedDate((d) => shiftDate(d, -1))}
               aria-label="Previous day"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)] active:scale-[0.97] sm:h-9 sm:w-9"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)] active:scale-[0.97] sm:h-9 sm:w-9"
             >
               <ChevronLeft className="h-4 w-4" strokeWidth={1.75} />
             </button>
@@ -366,14 +366,14 @@ function TodayBody({
               onChange={(e) => {
                 if (e.target.value) setSelectedDate(e.target.value);
               }}
-              className="h-10 min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 font-mono text-sm text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none sm:h-9 sm:w-auto sm:flex-none"
+              className="h-11 min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 font-mono text-sm text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none sm:h-9 sm:w-auto sm:flex-none"
             />
 
             <button
               type="button"
               onClick={() => setSelectedDate((d) => shiftDate(d, 1))}
               aria-label="Next day"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)] active:scale-[0.97] sm:h-9 sm:w-9"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)] active:scale-[0.97] sm:h-9 sm:w-9"
             >
               <ChevronRight className="h-4 w-4" strokeWidth={1.75} />
             </button>
@@ -383,7 +383,7 @@ function TodayBody({
             <button
               type="button"
               onClick={() => setSelectedDate(getLocalTodayDate())}
-              className="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--surface-hover)] sm:w-auto"
+              className="h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--surface-hover)] sm:h-9 sm:w-auto"
             >
               Jump to Today
             </button>
@@ -403,7 +403,7 @@ function TodayBody({
               type="button"
               disabled={bulkBusy}
               onClick={handleMarkAllPresent}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-white hover:bg-[var(--accent-hover)] disabled:opacity-60 active:scale-[0.98] sm:h-8"
+              className="inline-flex h-11 items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 text-xs font-semibold text-white hover:bg-[var(--accent-hover)] disabled:opacity-60 active:scale-[0.98] sm:h-8 sm:px-3"
             >
               <CheckCheck className="h-3.5 w-3.5" strokeWidth={2} />
               Mark All Scheduled Present ({unloggedScheduledCount})
@@ -431,7 +431,7 @@ function TodayBody({
               </div>
               <Link
                 href="/timetable"
-                className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3.5 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--surface-hover)] sm:h-9"
+                className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3.5 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--surface-hover)] sm:h-9"
               >
                 <CalendarDays
                   className="h-3.5 w-3.5 text-[var(--accent)]"
@@ -461,11 +461,11 @@ function TodayBody({
                             {slot.startTime}
                             {slot.endTime ? `–${slot.endTime}` : ""}
                           </span>
-                          <span className="rounded border border-[var(--border)] bg-[var(--surface-subtle)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--ink-secondary)]">
+                          <span className="rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--ink-secondary)]">
                             {slot.slotLabel}
                           </span>
                           {slot.sessionCount > 1 && (
-                            <span className="rounded border border-[var(--border)] bg-[var(--surface-subtle)] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--ink)] tabular-nums">
+                            <span className="rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--ink)] tabular-nums">
                               ×{slot.sessionCount}
                             </span>
                           )}
@@ -489,7 +489,7 @@ function TodayBody({
                           onClick={() => handleDeleteLog(log.id)}
                           aria-label="Clear marked status"
                           title="Clear marked status"
-                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--ink-muted)] hover:border-[var(--danger-border)] hover:bg-[var(--danger-bg)] hover:text-[var(--danger-ink)] sm:hidden"
+                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--ink-muted)] hover:border-[var(--danger-border)] hover:bg-[var(--danger-bg)] hover:text-[var(--danger-ink)] sm:hidden"
                         >
                           <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />
                         </button>
@@ -506,7 +506,7 @@ function TodayBody({
                             type="button"
                             aria-pressed={isSelected}
                             onClick={() => handleSlotStatus(slot, st)}
-                            className={`flex h-10 items-center justify-center rounded-lg border px-2 text-xs transition-all duration-150 active:scale-[0.97] sm:h-9 sm:px-2.5 ${
+                            className={`flex h-11 items-center justify-center rounded-lg border px-2 text-xs transition-all duration-150 active:scale-[0.97] sm:h-9 sm:px-2.5 ${
                               isSelected
                                 ? STATUS_META[st].activeBtnStyle
                                 : "border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]"
@@ -529,7 +529,7 @@ function TodayBody({
                           }
                         }}
                         title="Add or edit class note"
-                        className={`col-span-2 inline-flex h-10 items-center justify-center gap-1 rounded-lg border px-2 text-xs font-medium sm:col-span-1 sm:h-9 sm:px-2.5 ${
+                        className={`col-span-2 inline-flex h-11 items-center justify-center gap-1 rounded-lg border px-2 text-xs font-medium sm:col-span-1 sm:h-9 sm:px-2.5 ${
                           log?.note || noteOpen
                             ? "border-[var(--accent)]/40 bg-[var(--accent-soft)] text-[var(--accent-ink)]"
                             : "border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]"
@@ -740,12 +740,12 @@ function TodayBody({
                         {log.courseName}
                       </span>
                       {log.slotLabel && (
-                        <span className="rounded bg-[var(--surface-subtle)] px-1.5 py-0.5 text-[11px] text-[var(--ink-secondary)]">
+                        <span className="rounded-md bg-[var(--surface-subtle)] px-1.5 py-0.5 text-[11px] text-[var(--ink-secondary)]">
                           {log.slotLabel}
                         </span>
                       )}
                       {log.sessionCount > 1 && (
-                        <span className="rounded border border-[var(--border)] bg-[var(--surface-subtle)] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--ink)] tabular-nums">
+                        <span className="rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--ink)] tabular-nums">
                           ×{log.sessionCount}
                         </span>
                       )}
@@ -768,7 +768,7 @@ function TodayBody({
                         )
                       }
                       wrapperClassName="w-36"
-                      className="h-9 text-xs font-medium sm:h-8"
+                      className="h-11 text-xs font-medium sm:h-8"
                     >
                       {(log.status === "NOT_ENTERED"
                         ? ALL_STATUSES
@@ -783,7 +783,7 @@ function TodayBody({
                       type="button"
                       onClick={() => handleDeleteLog(log.id)}
                       aria-label="Delete log"
-                      className="flex h-9 w-9 items-center justify-center rounded-md border border-[var(--border)] text-[var(--ink-muted)] hover:border-[var(--danger-border)] hover:bg-[var(--danger-bg)] hover:text-[var(--danger-ink)] sm:h-8 sm:w-8"
+                      className="flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--ink-muted)] hover:border-[var(--danger-border)] hover:bg-[var(--danger-bg)] hover:text-[var(--danger-ink)] sm:h-8 sm:w-8"
                     >
                       <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />
                     </button>

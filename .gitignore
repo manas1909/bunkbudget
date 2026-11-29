@@ -5,6 +5,7 @@ dist/
 coverage/
 data/
 .vercel/
+.agents/
 *.tsbuildinfo
 .env*.local
 npm-debug.log*

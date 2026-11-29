@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { MotionConfig } from "motion/react";
 import {
   AlertTriangle,
   ArrowRight,
@@ -21,7 +22,11 @@ import {
   type AttendanceStatus,
   type SubjectWithStats,
 } from "@/lib/attendance-math";
-import type { AttendanceLog, WorkspaceState } from "@/lib/repository";
+import type {
+  AppSettings,
+  AttendanceLog,
+  WorkspaceState,
+} from "@/lib/repository";
 import { applyWorkspaceSubjectDelta } from "@/lib/optimistic";
 import { apiJson, getLocalTodayDate } from "@/lib/client-utils";
 import { AppShell } from "./AppShell";
@@ -30,7 +35,7 @@ import { OnboardingView } from "./OnboardingView";
 import { AttendanceProgressBar, MarginBadge } from "./StatusWidgets";
 import { SubjectFormDialog } from "./SubjectFormDialog";
 import { QuickLogDialog } from "./QuickLogDialog";
-import { useToast } from "./ToastProvider";
+import { ToastProvider, useToast } from "./ToastProvider";
 
 type OverviewFilter = "ALL" | "SAFE" | "ON_EDGE" | "AT_RISK" | "PENDING_NE";
 
@@ -240,7 +245,7 @@ function OverviewBody({
       <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-6">
         <div className="flex flex-col gap-3.5 xl:flex-row xl:items-center xl:justify-between">
           <div className="min-w-0">
-            <h1 className="text-xl font-bold tracking-tight text-[var(--ink)] sm:text-2xl">
+            <h1 className="text-xl font-bold tracking-[-0.02em] text-[var(--ink)] sm:text-2xl">
               {activeSemester.name}
               {activeSemester.academicYear ? (
                 <span className="whitespace-nowrap">
@@ -270,7 +275,7 @@ function OverviewBody({
           <div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0 sm:flex-wrap sm:items-center">
             <Link
               href="/today"
-              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-sm font-medium text-[var(--ink)] transition-colors hover:bg-[var(--surface-subtle)] active:scale-[0.98] sm:h-9"
+              className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-sm font-medium text-[var(--ink)] transition-colors hover:bg-[var(--surface-subtle)] active:scale-[0.98] sm:h-9"
             >
               <CalendarCheck2
                 className="h-4 w-4 shrink-0 text-[var(--accent)]"
@@ -281,7 +286,7 @@ function OverviewBody({
             <button
               type="button"
               onClick={() => setErpModalOpen(true)}
-              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-sm font-medium text-[var(--ink)] transition-colors hover:bg-[var(--surface-subtle)] active:scale-[0.98] sm:h-9"
+              className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-sm font-medium text-[var(--ink)] transition-colors hover:bg-[var(--surface-subtle)] active:scale-[0.98] sm:h-9"
             >
               <ClipboardPaste
                 className="h-4 w-4 shrink-0 text-[var(--ink-secondary)]"
@@ -295,7 +300,7 @@ function OverviewBody({
                 setEditingSubject(null);
                 setSubjectModalOpen(true);
               }}
-              className="col-span-2 inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] active:scale-[0.98] sm:col-span-1 sm:h-9"
+              className="col-span-2 inline-flex h-11 items-center justify-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] active:scale-[0.98] sm:col-span-1 sm:h-9"
             >
               <Plus className="h-4 w-4 shrink-0" strokeWidth={2} />
               <span>Add Subject</span>
@@ -366,19 +371,19 @@ function OverviewBody({
             </div>
           </div>
 
-          {/* 3 Clickable Subject-Health Tiles */}
-          <div className="grid grid-cols-3 gap-2.5 sm:gap-3 md:col-span-7">
+          {/* 3 Clickable Subject-Health Segments (hairline strip, zero nested borders) */}
+          <div className="grid grid-cols-3 divide-x divide-[var(--border)] overflow-hidden rounded-lg bg-[var(--surface-subtle)]/55 md:col-span-7">
             <button
               type="button"
               disabled={safeCount === 0}
               onClick={() => toggleFilterTile("SAFE")}
               aria-pressed={activeFilter === "SAFE"}
-              className={`rounded-lg border px-3 py-2.5 text-left transition-colors active:scale-[0.98] disabled:cursor-default disabled:active:scale-100 ${
+              className={`px-3 py-3 text-left transition-colors active:scale-[0.99] disabled:cursor-default disabled:active:scale-100 sm:px-4 ${
                 activeFilter === "SAFE"
-                  ? "border-[var(--safe-bar)] bg-[var(--safe-bg)] ring-1 ring-[var(--safe-bar)]"
+                  ? "bg-[var(--safe-bg)] shadow-[inset_0_-2px_0_var(--safe-bar)]"
                   : safeCount > 0
-                  ? "border-[var(--safe-border)] bg-[var(--safe-bg)]/60 hover:bg-[var(--safe-bg)]"
-                  : "border-[var(--border)] bg-[var(--surface-subtle)]"
+                  ? "hover:bg-[var(--safe-bg)]/70"
+                  : ""
               }`}
             >
               <div className="text-xs font-medium text-[var(--ink-secondary)]">
@@ -401,12 +406,12 @@ function OverviewBody({
               disabled={onEdgeCount === 0}
               onClick={() => toggleFilterTile("ON_EDGE")}
               aria-pressed={activeFilter === "ON_EDGE"}
-              className={`rounded-lg border px-3 py-2.5 text-left transition-colors active:scale-[0.98] disabled:cursor-default disabled:active:scale-100 ${
+              className={`px-3 py-3 text-left transition-colors active:scale-[0.99] disabled:cursor-default disabled:active:scale-100 sm:px-4 ${
                 activeFilter === "ON_EDGE"
-                  ? "border-[var(--warn-bar)] bg-[var(--warn-bg)] ring-1 ring-[var(--warn-bar)]"
+                  ? "bg-[var(--warn-bg)] shadow-[inset_0_-2px_0_var(--warn-bar)]"
                   : onEdgeCount > 0
-                  ? "border-[var(--warn-border)] bg-[var(--warn-bg)]/60 hover:bg-[var(--warn-bg)]"
-                  : "border-[var(--border)] bg-[var(--surface-subtle)]"
+                  ? "hover:bg-[var(--warn-bg)]/70"
+                  : ""
               }`}
             >
               <div className="text-xs font-medium text-[var(--ink-secondary)]">
@@ -431,12 +436,12 @@ function OverviewBody({
               disabled={atRiskCount === 0}
               onClick={() => toggleFilterTile("AT_RISK")}
               aria-pressed={activeFilter === "AT_RISK"}
-              className={`rounded-lg border px-3 py-2.5 text-left transition-colors active:scale-[0.98] disabled:cursor-default disabled:active:scale-100 ${
+              className={`px-3 py-3 text-left transition-colors active:scale-[0.99] disabled:cursor-default disabled:active:scale-100 sm:px-4 ${
                 activeFilter === "AT_RISK"
-                  ? "border-[var(--danger-bar)] bg-[var(--danger-bg)] ring-1 ring-[var(--danger-bar)]"
+                  ? "bg-[var(--danger-bg)] shadow-[inset_0_-2px_0_var(--danger-bar)]"
                   : atRiskCount > 0
-                  ? "border-[var(--danger-border)] bg-[var(--danger-bg)]/60 hover:bg-[var(--danger-bg)]"
-                  : "border-[var(--border)] bg-[var(--surface-subtle)]"
+                  ? "hover:bg-[var(--danger-bg)]/70"
+                  : ""
               }`}
             >
               <div className="text-xs font-medium text-[var(--ink-secondary)]">
@@ -475,7 +480,7 @@ function OverviewBody({
                 <button
                   type="button"
                   onClick={() => setFilter("ALL")}
-                  className={`min-h-[30px] shrink-0 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
+                  className={`min-h-[44px] shrink-0 rounded-md border px-3 py-1 text-xs font-medium transition-colors sm:min-h-[32px] sm:px-2.5 ${
                     activeFilter === "ALL"
                       ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-ink)]"
                       : "border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]"
@@ -487,7 +492,7 @@ function OverviewBody({
                   <button
                     type="button"
                     onClick={() => setFilter("AT_RISK")}
-                    className={`min-h-[30px] shrink-0 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
+                    className={`min-h-[44px] shrink-0 rounded-md border px-3 py-1 text-xs font-medium transition-colors sm:min-h-[32px] sm:px-2.5 ${
                       activeFilter === "AT_RISK"
                         ? "border-[var(--danger-border)] bg-[var(--danger-bg)] font-semibold text-[var(--danger-ink)]"
                         : "border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]"
@@ -500,7 +505,7 @@ function OverviewBody({
                   <button
                     type="button"
                     onClick={() => setFilter("ON_EDGE")}
-                    className={`min-h-[30px] shrink-0 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
+                    className={`min-h-[44px] shrink-0 rounded-md border px-3 py-1 text-xs font-medium transition-colors sm:min-h-[32px] sm:px-2.5 ${
                       activeFilter === "ON_EDGE"
                         ? "border-[var(--warn-border)] bg-[var(--warn-bg)] font-semibold text-[var(--warn-ink)]"
                         : "border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]"
@@ -513,7 +518,7 @@ function OverviewBody({
                   <button
                     type="button"
                     onClick={() => setFilter("SAFE")}
-                    className="min-h-[30px] shrink-0 rounded-md border border-[var(--safe-border)] bg-[var(--safe-bg)] px-2.5 py-1 text-xs font-semibold text-[var(--safe-ink)]"
+                    className="min-h-[44px] shrink-0 rounded-md border border-[var(--safe-border)] bg-[var(--safe-bg)] px-3 py-1 text-xs font-semibold text-[var(--safe-ink)] sm:min-h-[32px] sm:px-2.5"
                   >
                     Safe ({safeCount})
                   </button>
@@ -522,7 +527,7 @@ function OverviewBody({
                   <button
                     type="button"
                     onClick={() => setFilter("PENDING_NE")}
-                    className={`min-h-[30px] shrink-0 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
+                    className={`min-h-[44px] shrink-0 rounded-md border px-3 py-1 text-xs font-medium transition-colors sm:min-h-[32px] sm:px-2.5 ${
                       activeFilter === "PENDING_NE"
                         ? "border-[var(--border-strong)] bg-[var(--surface-subtle)] font-semibold text-[var(--ink)]"
                         : "border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]"
@@ -546,8 +551,9 @@ function OverviewBody({
               No subjects in {activeSemester.name} yet
             </h3>
             <p className="mx-auto mt-1.5 max-w-md text-sm text-[var(--ink-secondary)]">
-              Paste rows from your college ERP table to add all subjects at
-              once, or add them one by one.
+              Add your subjects one by one (with optional Opening Balances),
+              import a classmate&apos;s Timetable Link, or paste rows from BIT
+              Mesra ERP.
             </p>
             <div className="mt-4 flex flex-col items-stretch justify-center gap-2 sm:flex-row sm:items-center">
               <button
@@ -621,11 +627,11 @@ function OverviewBody({
 
                       <Link
                         href={`/subject?id=${subject.id}`}
-                        className="mt-1.5 inline-flex items-center gap-1 text-sm font-semibold text-[var(--ink)] hover:text-[var(--accent)] sm:mt-1 sm:text-base"
+                        className="group mt-1.5 inline-flex items-center gap-1 text-sm font-semibold text-[var(--ink)] transition-colors hover:text-[var(--accent)] sm:mt-1 sm:text-base"
                       >
                         <span>{subject.courseName}</span>
                         <ArrowRight
-                          className="h-3.5 w-3.5 shrink-0 opacity-60"
+                          className="h-3.5 w-3.5 shrink-0 opacity-60 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:opacity-100"
                           strokeWidth={1.75}
                         />
                       </Link>
@@ -765,7 +771,7 @@ function OverviewBody({
                         type="button"
                         onClick={() => handleQuickTap(subject, "PRESENT")}
                         aria-label={`Mark 1 Present for ${subject.courseCode}`}
-                        className="inline-flex h-10 flex-1 items-center justify-center rounded-lg border border-[var(--safe-border)] bg-[var(--safe-bg)] font-mono text-sm font-semibold text-[var(--safe-ink)] active:scale-[0.97]"
+                        className="inline-flex h-11 flex-1 items-center justify-center rounded-lg border border-[var(--safe-border)] bg-[var(--safe-bg)] font-mono text-sm font-semibold text-[var(--safe-ink)] active:scale-[0.97]"
                       >
                         +P
                       </button>
@@ -773,14 +779,14 @@ function OverviewBody({
                         type="button"
                         onClick={() => handleQuickTap(subject, "ABSENT")}
                         aria-label={`Mark 1 Absent for ${subject.courseCode}`}
-                        className="inline-flex h-10 flex-1 items-center justify-center rounded-lg border border-[var(--danger-border)] bg-[var(--danger-bg)] font-mono text-sm font-semibold text-[var(--danger-ink)] active:scale-[0.97]"
+                        className="inline-flex h-11 flex-1 items-center justify-center rounded-lg border border-[var(--danger-border)] bg-[var(--danger-bg)] font-mono text-sm font-semibold text-[var(--danger-ink)] active:scale-[0.97]"
                       >
                         +A
                       </button>
                       <button
                         type="button"
                         onClick={() => setQuickLogSubject(subject)}
-                        className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-xs font-semibold text-[var(--ink)] active:scale-[0.97]"
+                        className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-xs font-semibold text-[var(--ink)] active:scale-[0.97]"
                       >
                         <FileText
                           className="h-3.5 w-3.5 text-[var(--ink-secondary)]"
@@ -797,7 +803,7 @@ function OverviewBody({
                           setConfirmDeleteId(null);
                           setOpenMenuId(menuOpen ? null : subject.id);
                         }}
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)] active:scale-[0.96]"
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)] active:scale-[0.96]"
                       >
                         <MoreHorizontal className="h-4 w-4" strokeWidth={1.75} />
                       </button>
@@ -819,7 +825,7 @@ function OverviewBody({
                               setEditingSubject(subject);
                               setSubjectModalOpen(true);
                             }}
-                            className="flex h-10 w-full items-center gap-2 rounded-lg px-2.5 text-left text-xs font-medium text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
+                            className="flex h-11 w-full items-center gap-2 rounded-lg px-2.5 text-left text-xs font-medium text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
                           >
                             <Pencil
                               className="h-3.5 w-3.5 text-[var(--ink-secondary)]"
@@ -834,7 +840,7 @@ function OverviewBody({
                                 type="button"
                                 disabled={deletingId === subject.id}
                                 onClick={() => handleDeleteSubject(subject)}
-                                className="flex h-9 w-full items-center justify-center rounded-lg bg-[var(--danger-bar)] text-xs font-semibold text-white"
+                                className="flex h-11 w-full items-center justify-center rounded-lg bg-[var(--danger-bar)] text-xs font-semibold text-white"
                               >
                                 {deletingId === subject.id
                                   ? "Deleting..."
@@ -843,7 +849,7 @@ function OverviewBody({
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteId(null)}
-                                className="flex h-8 w-full items-center justify-center rounded-lg border border-[var(--border)] text-xs text-[var(--ink-secondary)]"
+                                className="flex h-11 w-full items-center justify-center rounded-lg border border-[var(--border)] text-xs text-[var(--ink-secondary)]"
                               >
                                 Cancel
                               </button>
@@ -853,7 +859,7 @@ function OverviewBody({
                               type="button"
                               role="menuitem"
                               onClick={() => setConfirmDeleteId(subject.id)}
-                              className="flex h-10 w-full items-center gap-2 rounded-lg px-2.5 text-left text-xs font-medium text-[var(--danger-ink)] hover:bg-[var(--danger-bg)]"
+                              className="flex h-11 w-full items-center gap-2 rounded-lg px-2.5 text-left text-xs font-medium text-[var(--danger-ink)] hover:bg-[var(--danger-bg)]"
                             >
                               <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />
                               Delete Subject
@@ -916,6 +922,40 @@ export function OverviewClient({
   async function refreshState() {
     const fresh = await apiJson<WorkspaceState>("/api/state");
     setState(fresh);
+  }
+
+  async function handleStandaloneThemeToggle() {
+    const nextTheme = state.settings.theme === "dark" ? "light" : "dark";
+    document.documentElement.classList.toggle("dark", nextTheme === "dark");
+    document.documentElement.style.colorScheme = nextTheme;
+    try {
+      const updated = await apiJson<AppSettings>("/api/settings", {
+        method: "PATCH",
+        body: JSON.stringify({ theme: nextTheme }),
+      });
+      setState((prev) => ({ ...prev, settings: updated }));
+    } catch {
+      document.documentElement.classList.toggle(
+        "dark",
+        state.settings.theme === "dark"
+      );
+      document.documentElement.style.colorScheme = state.settings.theme;
+    }
+  }
+
+  if (!state.activeSemester) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <ToastProvider>
+          <OnboardingView
+            standalone
+            theme={state.settings.theme}
+            onThemeToggle={() => void handleStandaloneThemeToggle()}
+            onDone={refreshState}
+          />
+        </ToastProvider>
+      </MotionConfig>
+    );
   }
 
   const showOdMlToggle =

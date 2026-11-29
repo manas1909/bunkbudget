@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { AlertTriangle, ClipboardPaste } from "lucide-react";
+import { AlertTriangle, ClipboardPaste, Info } from "lucide-react";
 import { parseErpTableText, type ParsedErpSubject } from "@/lib/erp-parser";
 import { apiJson } from "@/lib/client-utils";
 import { ResponsiveModal } from "./ResponsiveModal";
@@ -127,6 +127,7 @@ export function ErpImportDialog({
       open={open}
       onClose={onClose}
       title="Paste from ERP"
+      subtitle="Built for BIT Mesra's ERP attendance table"
       titleId="erp-import-title"
       maxWidth="max-w-2xl"
       icon={
@@ -160,19 +161,28 @@ export function ErpImportDialog({
       }
     >
       <div className="space-y-4">
+        <div className="flex items-start gap-2.5 rounded-lg border border-[var(--info-border)] bg-[var(--info-bg)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--info-ink)]">
+          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+          <span>
+            <strong>Built for BIT Mesra ERP</strong> — students from other
+            colleges can add subjects manually (with optional Opening Balances
+            for mid-semester setup) or import a classmate&apos;s Timetable Link.
+          </span>
+        </div>
+
         <div>
           <label
             htmlFor="erp-paste-box"
             className="mb-1.5 block text-xs font-medium text-[var(--ink-secondary)]"
           >
-            Open your college ERP attendance page, copy the table rows, and
+            Open your BIT Mesra ERP attendance page, copy the table rows, and
             paste them below.
           </label>
           <textarea
             id="erp-paste-box"
             rows={4}
             autoFocus
-            placeholder="Copy rows from your college ERP attendance table and paste here..."
+            placeholder="Copy rows from your BIT Mesra ERP attendance table and paste here..."
             value={rawText}
             onChange={(e) => {
               const next = e.target.value;

@@ -11,7 +11,7 @@
   --border-strong: #CFC9BC;
   --ink: #18181B;
   --ink-secondary: #52525B;
-  --ink-muted: #71717A;
+  --ink-muted: #5C5C66;
   --accent: #1D4ED8;
   --accent-hover: #1E40AF;
   --accent-soft: #EFF6FF;
@@ -50,7 +50,7 @@
   --border-strong: #363D4D;
   --ink: #F4F4F5;
   --ink-secondary: #A1A1AA;
-  --ink-muted: #71717A;
+  --ink-muted: #9A9AA6;
   --accent: #3B82F6;
   --accent-hover: #60A5FA;
   --accent-soft: rgba(59, 130, 246, 0.14);
@@ -151,4 +151,25 @@ button,
 .dark input[type="time"],
 .dark select {
   color-scheme: dark;
+}
+
+@keyframes taste-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.taste-enter {
+  animation: taste-enter 280ms var(--ease-out-custom) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .taste-enter {
+    animation: none;
+  }
 }

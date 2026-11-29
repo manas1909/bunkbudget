@@ -1,0 +1,154 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #F8F7F4;
+  --surface: #FFFFFF;
+  --surface-subtle: #F2F0EB;
+  --surface-hover: #EAE7DF;
+  --border: #E5E2DA;
+  --border-strong: #CFC9BC;
+  --ink: #18181B;
+  --ink-secondary: #52525B;
+  --ink-muted: #71717A;
+  --accent: #1D4ED8;
+  --accent-hover: #1E40AF;
+  --accent-soft: #EFF6FF;
+  --accent-ink: #1E3A8A;
+
+  --safe-bg: #ECFDF5;
+  --safe-ink: #047857;
+  --safe-border: #A7F3D0;
+  --safe-bar: #10B981;
+
+  --warn-bg: #FFFBEB;
+  --warn-ink: #B45309;
+  --warn-border: #FDE68A;
+  --warn-bar: #F59E0B;
+
+  --danger-bg: #FEF2F2;
+  --danger-ink: #B91C1C;
+  --danger-border: #FECACA;
+  --danger-bar: #EF4444;
+
+  --info-bg: #EFF6FF;
+  --info-ink: #1D4ED8;
+  --info-border: #BFDBFE;
+
+  --neutral-bg: #F4F4F5;
+  --neutral-ink: #52525B;
+  --neutral-border: #E4E4E7;
+}
+
+.dark {
+  --bg: #0F1115;
+  --surface: #161920;
+  --surface-subtle: #1C2029;
+  --surface-hover: #242936;
+  --border: #262B36;
+  --border-strong: #363D4D;
+  --ink: #F4F4F5;
+  --ink-secondary: #A1A1AA;
+  --ink-muted: #71717A;
+  --accent: #3B82F6;
+  --accent-hover: #60A5FA;
+  --accent-soft: rgba(59, 130, 246, 0.14);
+  --accent-ink: #93C5FD;
+
+  --safe-bg: rgba(16, 185, 129, 0.14);
+  --safe-ink: #34D399;
+  --safe-border: rgba(16, 185, 129, 0.32);
+  --safe-bar: #10B981;
+
+  --warn-bg: rgba(245, 158, 11, 0.14);
+  --warn-ink: #FBBF24;
+  --warn-border: rgba(245, 158, 11, 0.32);
+  --warn-bar: #F59E0B;
+
+  --danger-bg: rgba(239, 68, 68, 0.14);
+  --danger-ink: #F87171;
+  --danger-border: rgba(239, 68, 68, 0.32);
+  --danger-bar: #EF4444;
+
+  --info-bg: rgba(59, 130, 246, 0.14);
+  --info-ink: #60A5FA;
+  --info-border: rgba(59, 130, 246, 0.32);
+
+  --neutral-bg: #27272A;
+  --neutral-ink: #A1A1AA;
+  --neutral-border: #3F3F46;
+}
+
+:root {
+  --ease-out-custom: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@theme inline {
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  min-height: 100dvh;
+  overflow-x: clip;
+  overscroll-behavior: none;
+}
+
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+button,
+[role="button"] {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+::selection {
+  background-color: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Native date/time/select inputs harmonize with dark/light mode */
+.dark input[type="date"],
+.dark input[type="time"],
+.dark select {
+  color-scheme: dark;
+}

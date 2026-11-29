@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+dist/
+coverage/
+data/
+.vercel/
+*.tsbuildinfo
+.env*.local
+npm-debug.log*
+erp-attendance*.png
+Timetable reference.pdf

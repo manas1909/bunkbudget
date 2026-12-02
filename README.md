@@ -9,18 +9,18 @@ Originally built for students at **BIT Mesra** and designed to work for **studen
 ## Key Features
 
 - **100% On-Device & Private**: Everything is stored locally in your browser's IndexedDB (`bunkbudget-db`) with `navigator.storage.persist()` protection. No accounts, no servers holding student records.
-- **Installable Desktop & Mobile App (PWA)**: Install on Windows, macOS, Android, or iOS (`Add to Home Screen`) and use offline inside lecture halls. Updates deploy automatically with a non-disruptive `New version available - Reload` banner.
+- **Installable Desktop & Mobile App (PWA)**: Install on Windows, macOS, Linux, Android, or iOS with app icon shortcuts (`Today`, `Timetable`), an install status banner across browsers, and offline support inside lecture halls. Updates deploy automatically with a non-disruptive `New version available - Reload` banner.
 - **Exact Attendance & Margin Math**:
   - `totalHeld = Present + Absent + OD/ML` (`Not Entered` and `Cancelled` are excluded).
   - Subject-wise and weighted semester aggregate percentages (`Strict %` and optional `+ OD/ML %`).
-  - Instant **"Safe to miss X"** and **"Attend next X for Y%"** margin badges.
+  - Instant **"Safe to miss X"** and **"Attend next X for Y%"** margin badges, plus Overview sorting by default order, lowest percentage, most safe skips, or course code.
   - Per-subject `Exclude from overall` toggle for audit/activity courses (e.g., NSS).
 - **1-Tap Daily Marking & 2-Hour Labs**:
-  - Instant `+P` / `+A` buttons with Undo toast on Overview.
-  - Weekly Mon–Sat Timetable with configurable `Sessions` (`1`–`6`) for 2-hour labs/double lectures and **Mark All Scheduled Present** on the Today tab.
+  - Instant `+P` / `+A` buttons with Undo toast on Overview, plus an unmarked-class badge on the **Today** tab.
+  - Weekly Mon–Sat Timetable with inline slot editing, configurable `Sessions` (`1`–`6`) for 2-hour labs/double lectures, and **Mark All Scheduled Present** on the Today tab.
   - Dated logs with editable notes so you have clear proof when verifying faculty attendance records.
 - **1-Tap Class Timetable Share**: Generate a compressed `#tt=...` URL containing *only* subjects and weekly timetable slots (zero personal attendance counts or logs) so classmates can import the entire semester in 1 click without overwriting existing data.
-- **Backups & Cross-Device Transfer**: Export/restore full JSON backups (5 MB size-capped & schema-validated), export CSVs (with spreadsheet formula neutralization), share backups to WhatsApp/Drive/Telegram via the mobile Share Sheet, or wipe everything in two taps with **Erase All Device Data**.
+- **Backups & Cross-Device Transfer**: Export/restore full JSON backups (5 MB size-capped & schema-validated) with a **Last backup** freshness indicator in Settings, export CSVs (with spreadsheet formula neutralization), share backups to WhatsApp/Drive/Telegram via the mobile Share Sheet, or wipe everything in two taps with **Erase All Device Data**.
 - **BIT Mesra ERP Importer**: Copy-paste your BIT Mesra ERP attendance table into **Paste from ERP** to bulk-import all subjects and opening counts in seconds.
 
 ---
@@ -46,11 +46,13 @@ Every core feature in BunkBudget works at **any university or college** - keep t
 
 ## Install as an App
 
-Install BunkBudget from the **Install** button in the top bar (mobile), sidebar (desktop), or **Settings → Install as App**:
+Install BunkBudget from the **Install** button in the top bar (mobile), sidebar (desktop), or **Settings → Install as App**. BunkBudget shows a **"BunkBudget is installed"** confirmation across supported browsers and OSes:
 
-- **Windows / macOS (Chrome or Edge)**: Click the **Install** icon in the address bar or **Install App** in the sidebar / Settings.
-- **Android (Chrome)**: Tap **Install** in the top bar, **Settings → Install as App**, or browser menu `⋮ → Install app`. Chrome builds and installs a native-like WebAPK in the background (typically 5-20 seconds) before the icon appears in your app drawer, while browsers like Brave create an instant home-screen shortcut.
-- **iPhone / iPad (Safari)**: Tap the **Share** button → **Add to Home Screen**.
+- **Android (Chrome / Edge / Samsung Internet / Opera)**: Tap **Install** or browser menu `⋮ → Install app`. Android builds and installs the app in the background (typically 5-20 seconds) to both your **Home Screen** and **App Drawer**.
+- **Android (Brave / Firefox)**: Tap **Install** or browser menu `⋮ → Add to Home screen` (or `Install` in Firefox). Note that Brave and Firefox create a **Home Screen** shortcut only rather than an App Drawer entry due to browser privacy/WebAPK differences.
+- **Windows / macOS / Linux (Chrome / Edge / Brave / Opera)**: Click **Install** in the address bar or sidebar / Settings to run BunkBudget in its own desktop window. (Desktop Firefox does not support native PWA installation.)
+- **macOS (Safari)**: Open **File → Add to Dock** (or **Share → Add to Dock**).
+- **iPhone / iPad (Safari & iOS browsers)**: Tap **Share → Add to Home Screen**.
 
 ---
 

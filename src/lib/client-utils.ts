@@ -19,6 +19,7 @@ import {
   updateSemester,
   updateSettings,
   updateSubject,
+  updateTimetableSlot,
 } from "@/lib/repository";
 import {
   attendanceStatusSchema,
@@ -33,6 +34,7 @@ import {
   updateSemesterSchema,
   updateSettingsSchema,
   updateSubjectSchema,
+  updateTimetableSlotSchema,
 } from "@/lib/validation";
 
 export function getLocalTodayDate(): string {
@@ -256,11 +258,19 @@ export async function apiJson<T>(
     }
 
     const ttMatch = pathname.match(/^\/api\/timetable\/([^/]+)$/);
-    if (ttMatch && method === "DELETE") {
+    if (ttMatch) {
       const id = parsePositiveId(ttMatch[1]);
-      const ok = await deleteTimetableSlot(id);
-      if (!ok) throw new Error("Timetable slot not found");
-      return { ok: true } as T;
+      if (method === "PATCH") {
+        const parsed = updateTimetableSlotSchema.parse(parseJsonBody(options));
+        const updated = await updateTimetableSlot(id, parsed);
+        if (!updated) throw new Error("Timetable slot not found");
+        return updated as T;
+      }
+      if (method === "DELETE") {
+        const ok = await deleteTimetableSlot(id);
+        if (!ok) throw new Error("Timetable slot not found");
+        return { ok: true } as T;
+      }
     }
 
     if (pathname === "/api/logs" && method === "GET") {

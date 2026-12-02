@@ -296,6 +296,7 @@ describe("Optimistic state deltas", () => {
       subjects: [sub1, sub2],
       overallStats: computeSemesterStats([sub1, sub2], DEFAULT_POLICY),
       timetableSlots: [],
+      todayUnloggedCount: 0,
     };
 
     const afterAbsent = applyWorkspaceSubjectDelta(baseState, 1, { absent: 1 });

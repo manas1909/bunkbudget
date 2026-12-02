@@ -42,6 +42,20 @@ import { usePwa } from "./PwaProvider";
 import { ShareTimetableDialog } from "./ShareTimetableDialog";
 import { useToast } from "./ToastProvider";
 
+const LAST_BACKUP_KEY = "bunkbudget-last-backup-at";
+
+function formatBackupAge(iso: string): string {
+  const ts = Date.parse(iso);
+  if (Number.isNaN(ts)) return "Saved";
+  const diffDays = Math.floor((Date.now() - ts) / (1000 * 60 * 60 * 24));
+  if (diffDays <= 0) return "Today";
+  if (diffDays < 30) return `${diffDays}d ago`;
+  return new Date(ts).toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+  });
+}
+
 function SettingsBody({
   state,
   refreshWorkspace,
@@ -55,7 +69,7 @@ function SettingsBody({
     canInstall,
     isInstalling,
     isInstalled,
-    isIos,
+    installGuidance,
     promptInstall,
     storagePersisted,
   } = usePwa();
@@ -82,6 +96,25 @@ function SettingsBody({
   const [exporting, setExporting] = useState(false);
   const [confirmEraseData, setConfirmEraseData] = useState(false);
   const [erasing, setErasing] = useState(false);
+  const [lastBackupAt, setLastBackupAt] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      setLastBackupAt(window.localStorage.getItem(LAST_BACKUP_KEY));
+    } catch {
+      // Ignore storage error
+    }
+  }, []);
+
+  function recordBackupNow() {
+    const now = new Date().toISOString();
+    setLastBackupAt(now);
+    try {
+      window.localStorage.setItem(LAST_BACKUP_KEY, now);
+    } catch {
+      // Ignore storage error
+    }
+  }
 
   useEffect(() => {
     setMinPct(String(state.settings.minPercentage));
@@ -213,6 +246,12 @@ function SettingsBody({
     setErasing(true);
     try {
       await clearAllLocalData();
+      try {
+        window.localStorage.removeItem(LAST_BACKUP_KEY);
+      } catch {
+        // Ignore storage error
+      }
+      setLastBackupAt(null);
       setConfirmEraseData(false);
       await refreshWorkspace();
       showToast("All on-device data erased");
@@ -237,6 +276,7 @@ function SettingsBody({
         `bunkbudget-backup-${dateStamp}.json`,
         "application/json;charset=utf-8"
       );
+      recordBackupNow();
       showToast("JSON backup downloaded");
     } catch (err) {
       showToast(
@@ -260,8 +300,10 @@ function SettingsBody({
         "BunkBudget Attendance Backup"
       );
       if (outcome === "shared") {
+        recordBackupNow();
         showToast("Backup ready to save or send");
       } else if (outcome === "downloaded") {
+        recordBackupNow();
         showToast("JSON backup downloaded");
       }
     } catch (err) {
@@ -639,12 +681,8 @@ function SettingsBody({
                 {isInstalled
                   ? "BunkBudget is installed and runs offline with automatic updates."
                   : isInstalling
-                  ? "Installing in the background. Chrome on Android may take 5-20 seconds to finish building the app."
-                  : isIos
-                  ? "On iPhone or iPad: tap the Share button in Safari, then choose Add to Home Screen."
-                  : canInstall
-                  ? "Install BunkBudget on your home screen or desktop for offline access and instant launch."
-                  : "Use your browser menu (Install app / Add to Home Screen) to run BunkBudget offline as a standalone app."}
+                  ? "Installing in the background. On Android Chrome or Edge this may take 5-20 seconds."
+                  : installGuidance}
               </p>
             </div>
           </div>
@@ -681,12 +719,23 @@ function SettingsBody({
               Device Storage &amp; Backups
             </h2>
           </div>
-          {storagePersisted && (
-            <span className="inline-flex items-center gap-1 rounded-md border border-[var(--safe-border)] bg-[var(--safe-bg)] px-2 py-0.5 text-[11px] font-semibold text-[var(--safe-ink)]">
-              <ShieldCheck className="h-3 w-3" strokeWidth={1.75} />
-              Device storage protected
-            </span>
-          )}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {lastBackupAt ? (
+              <span className="inline-flex items-center rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] px-2 py-0.5 text-[11px] font-medium text-[var(--ink-secondary)]">
+                Last backup: {formatBackupAge(lastBackupAt)}
+              </span>
+            ) : state.semesters.length > 0 ? (
+              <span className="inline-flex items-center rounded-md border border-[var(--warn-border)] bg-[var(--warn-bg)] px-2 py-0.5 text-[11px] font-semibold text-[var(--warn-ink)]">
+                No backup yet
+              </span>
+            ) : null}
+            {storagePersisted && (
+              <span className="inline-flex items-center gap-1 rounded-md border border-[var(--safe-border)] bg-[var(--safe-bg)] px-2 py-0.5 text-[11px] font-semibold text-[var(--safe-ink)]">
+                <ShieldCheck className="h-3 w-3" strokeWidth={1.75} />
+                Device storage protected
+              </span>
+            )}
+          </div>
         </div>
         <p className="mt-1 text-xs text-[var(--ink-secondary)]">
           All attendance records stay privately in your browser&apos;s on-device
@@ -840,6 +889,7 @@ export function SettingsClient({
       settings={state.settings}
       semesters={state.semesters}
       activeSemester={state.activeSemester}
+      todayUnloggedCount={state.todayUnloggedCount}
       showOdMlToggle={showOdMlToggle}
       onSettingsChange={(nextSettings) => {
         setState((prev) => ({ ...prev, settings: nextSettings }));

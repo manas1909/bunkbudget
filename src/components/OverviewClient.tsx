@@ -35,9 +35,11 @@ import { OnboardingView } from "./OnboardingView";
 import { AttendanceProgressBar, MarginBadge } from "./StatusWidgets";
 import { SubjectFormDialog } from "./SubjectFormDialog";
 import { QuickLogDialog } from "./QuickLogDialog";
+import { SelectField } from "./SelectField";
 import { ToastProvider, useToast } from "./ToastProvider";
 
 type OverviewFilter = "ALL" | "SAFE" | "ON_EDGE" | "AT_RISK" | "PENDING_NE";
+type OverviewSort = "DEFAULT" | "LOWEST_PCT" | "SAFE_SKIPS" | "CODE";
 
 function OverviewBody({
   state,
@@ -60,6 +62,7 @@ function OverviewBody({
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [openMenuId, setOpenMenuId] = useState<number | null>(null);
   const [filter, setFilter] = useState<OverviewFilter>("ALL");
+  const [sortBy, setSortBy] = useState<OverviewSort>("DEFAULT");
   const menuContainerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -118,26 +121,44 @@ function OverviewBody({
       : filter;
 
   const visibleSubjects = useMemo(() => {
+    let list = subjects;
     if (activeFilter === "SAFE") {
-      return subjects.filter(
+      list = subjects.filter(
         (s) => !s.excludeFromOverall && s.stats.margin.band === "safe"
       );
-    }
-    if (activeFilter === "ON_EDGE") {
-      return subjects.filter(
+    } else if (activeFilter === "ON_EDGE") {
+      list = subjects.filter(
         (s) => !s.excludeFromOverall && s.stats.margin.band === "warning"
       );
-    }
-    if (activeFilter === "AT_RISK") {
-      return subjects.filter(
+    } else if (activeFilter === "AT_RISK") {
+      list = subjects.filter(
         (s) => !s.excludeFromOverall && s.stats.margin.band === "danger"
       );
+    } else if (activeFilter === "PENDING_NE") {
+      list = subjects.filter((s) => s.stats.notEntered > 0);
     }
-    if (activeFilter === "PENDING_NE") {
-      return subjects.filter((s) => s.stats.notEntered > 0);
-    }
-    return subjects;
-  }, [subjects, activeFilter]);
+
+    if (sortBy === "DEFAULT") return list;
+
+    return [...list].sort((a, b) => {
+      if (sortBy === "LOWEST_PCT") {
+        const pa = a.stats.activePercentage;
+        const pb = b.stats.activePercentage;
+        if (pa === null && pb === null) return 0;
+        if (pa === null) return 1;
+        if (pb === null) return -1;
+        return pa - pb;
+      }
+      if (sortBy === "SAFE_SKIPS") {
+        const diff = b.stats.margin.safeToMiss - a.stats.margin.safeToMiss;
+        if (diff !== 0) return diff;
+        return (
+          (b.stats.activePercentage ?? -1) - (a.stats.activePercentage ?? -1)
+        );
+      }
+      return a.courseCode.localeCompare(b.courseCode);
+    });
+  }, [subjects, activeFilter, sortBy]);
 
   if (!state.activeSemester) {
     return <OnboardingView onDone={refreshState} />;
@@ -540,9 +561,25 @@ function OverviewBody({
             )}
           </div>
 
-          <span className="text-xs text-[var(--ink-muted)]">
-            Min {settings.minPercentage}% · Target {settings.targetPercentage}%
-          </span>
+          <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+            <span className="text-xs text-[var(--ink-muted)]">
+              Min {settings.minPercentage}% · Target {settings.targetPercentage}%
+            </span>
+            {subjects.length > 1 && (
+              <SelectField
+                aria-label="Sort subjects"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as OverviewSort)}
+                wrapperClassName="w-40"
+                className="h-9 text-xs font-medium sm:h-8"
+              >
+                <option value="DEFAULT">Sort: Default</option>
+                <option value="LOWEST_PCT">Lowest % first</option>
+                <option value="SAFE_SKIPS">Most safe skips</option>
+                <option value="CODE">Course code (A-Z)</option>
+              </SelectField>
+            )}
+          </div>
         </div>
 
         {subjects.length === 0 ? (
@@ -966,6 +1003,7 @@ export function OverviewClient({
       settings={state.settings}
       semesters={state.semesters}
       activeSemester={state.activeSemester}
+      todayUnloggedCount={state.todayUnloggedCount}
       showOdMlToggle={showOdMlToggle}
       onSettingsChange={(nextSettings) => {
         setState((prev) => ({ ...prev, settings: nextSettings }));

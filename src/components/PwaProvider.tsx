@@ -22,10 +22,61 @@ interface PwaContextValue {
   isInstalling: boolean;
   isInstalled: boolean;
   isIos: boolean;
+  installGuidance: string;
   promptInstall: () => Promise<boolean>;
   updateAvailable: boolean;
   applyUpdate: () => void;
   storagePersisted: boolean;
+}
+
+const DEFAULT_INSTALL_GUIDANCE =
+  "Use your browser menu (Install app / Add to Home Screen) to run BunkBudget offline as a standalone app.";
+
+const INSTALL_NOTIFIED_KEY = "bunkbudget-install-notified";
+
+function detectInstallGuidance(ua: string, isIosDevice: boolean, isBrave: boolean): string {
+  if (isIosDevice) {
+    return "On iPhone or iPad (Safari): tap the Share button, then choose Add to Home Screen. Other iOS browsers also support Share -> Add to Home Screen.";
+  }
+
+  const isAndroid = /android/i.test(ua);
+  const isFirefox = /firefox|fxios/i.test(ua);
+  const isSafari =
+    /safari/i.test(ua) &&
+    !/chrome|chromium|crios|edg|opr|opera|firefox|fxios|samsungbrowser/i.test(ua);
+
+  if (isSafari) {
+    return "On macOS Safari: open File -> Add to Dock (or click Share -> Add to Dock) to install BunkBudget as a standalone Mac app.";
+  }
+
+  if (isAndroid) {
+    if (isFirefox) {
+      return "On Firefox for Android: tap the menu (⋮) -> Install to add BunkBudget to your home screen.";
+    }
+    if (isBrave) {
+      return "On Brave for Android: tap Install or menu (⋮) -> Add to Home screen. Note: Brave adds a Home Screen shortcut only; Chrome, Edge, and Samsung Internet install to both Home Screen and App Drawer.";
+    }
+    return "Tap Install BunkBudget (or browser menu ⋮ -> Install app). Android builds the app in the background (5-20s) and adds it to both your Home Screen and App Drawer.";
+  }
+
+  if (isFirefox) {
+    return "Firefox on desktop does not support native web app install. Open BunkBudget in Chrome, Edge, or Brave to install it as a standalone desktop app.";
+  }
+
+  if (/chrome|chromium|edg|opr|opera/i.test(ua) || isBrave) {
+    return "Click Install BunkBudget (or the install icon in your address bar) to launch BunkBudget in its own window with offline access.";
+  }
+
+  return DEFAULT_INSTALL_GUIDANCE;
+}
+
+function isRunningStandalone(): boolean {
+  return (
+    window.matchMedia("(display-mode: standalone)").matches ||
+    window.matchMedia("(display-mode: minimal-ui)").matches ||
+    window.matchMedia("(display-mode: window-controls-overlay)").matches ||
+    Boolean((navigator as Navigator & { standalone?: boolean }).standalone)
+  );
 }
 
 const PwaContext = createContext<PwaContextValue | null>(null);
@@ -38,6 +89,7 @@ export function usePwa(): PwaContextValue {
       isInstalling: false,
       isInstalled: false,
       isIos: false,
+      installGuidance: DEFAULT_INSTALL_GUIDANCE,
       promptInstall: async () => false,
       updateAvailable: false,
       applyUpdate: () => {},
@@ -56,6 +108,7 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
     "installing" | "installed" | "pending" | null
   >(null);
   const [isIos, setIsIos] = useState(false);
+  const [installGuidance, setInstallGuidance] = useState(DEFAULT_INSTALL_GUIDANCE);
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [updateDismissed, setUpdateDismissed] = useState(false);
   const [storagePersisted, setStoragePersisted] = useState(false);
@@ -64,11 +117,31 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
   const noticeTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
-    const standalone =
-      window.matchMedia("(display-mode: standalone)").matches ||
-      Boolean(
-        (navigator as Navigator & { standalone?: boolean }).standalone
-      );
+    const showInstalledNotification = () => {
+      if (installTimerRef.current !== null) {
+        window.clearTimeout(installTimerRef.current);
+        installTimerRef.current = null;
+      }
+      if (noticeTimerRef.current !== null) {
+        window.clearTimeout(noticeTimerRef.current);
+        noticeTimerRef.current = null;
+      }
+      try {
+        window.localStorage.setItem(INSTALL_NOTIFIED_KEY, "1");
+      } catch {
+        // Ignore storage error
+      }
+      setIsInstalling(false);
+      setIsInstalled(true);
+      setDeferredPrompt(null);
+      setInstallNotice("installed");
+      noticeTimerRef.current = window.setTimeout(() => {
+        setInstallNotice(null);
+        noticeTimerRef.current = null;
+      }, 5000);
+    };
+
+    const standalone = isRunningStandalone();
     setIsInstalled(standalone);
 
     const ua = navigator.userAgent || "";
@@ -76,6 +149,36 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
       /iphone|ipad|ipod/i.test(ua) ||
       (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     setIsIos(iosDevice);
+
+    const isBraveSync = Boolean(
+      (navigator as Navigator & { brave?: { isBrave?: () => Promise<boolean> } })
+        .brave
+    );
+    setInstallGuidance(detectInstallGuidance(ua, iosDevice, isBraveSync));
+
+    const braveApi = (
+      navigator as Navigator & { brave?: { isBrave?: () => Promise<boolean> } }
+    ).brave;
+    if (braveApi?.isBrave) {
+      void braveApi
+        .isBrave()
+        .then((confirmed) => {
+          if (confirmed) {
+            setInstallGuidance(detectInstallGuidance(ua, iosDevice, true));
+          }
+        })
+        .catch(() => {});
+    }
+
+    if (standalone) {
+      try {
+        if (window.localStorage.getItem(INSTALL_NOTIFIED_KEY) !== "1") {
+          showInstalledNotification();
+        }
+      } catch {
+        // Ignore storage error
+      }
+    }
 
     void (async () => {
       const granted = await requestPersistentStorage();
@@ -89,26 +192,26 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
     }
 
     function handleAppInstalled() {
-      if (installTimerRef.current !== null) {
-        window.clearTimeout(installTimerRef.current);
-        installTimerRef.current = null;
-      }
-      if (noticeTimerRef.current !== null) {
-        window.clearTimeout(noticeTimerRef.current);
-        noticeTimerRef.current = null;
-      }
-      setIsInstalling(false);
+      showInstalledNotification();
+    }
+
+    const displayModeQuery = window.matchMedia("(display-mode: standalone)");
+    function handleDisplayModeChange(e: MediaQueryListEvent) {
+      if (!e.matches) return;
       setIsInstalled(true);
-      setDeferredPrompt(null);
-      setInstallNotice("installed");
-      noticeTimerRef.current = window.setTimeout(() => {
-        setInstallNotice(null);
-        noticeTimerRef.current = null;
-      }, 5000);
+      setIsInstalling(false);
+      try {
+        if (window.localStorage.getItem(INSTALL_NOTIFIED_KEY) !== "1") {
+          showInstalledNotification();
+        }
+      } catch {
+        showInstalledNotification();
+      }
     }
 
     window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
     window.addEventListener("appinstalled", handleAppInstalled);
+    displayModeQuery.addEventListener("change", handleDisplayModeChange);
 
     return () => {
       window.removeEventListener(
@@ -116,6 +219,7 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
         handleBeforeInstallPrompt
       );
       window.removeEventListener("appinstalled", handleAppInstalled);
+      displayModeQuery.removeEventListener("change", handleDisplayModeChange);
       if (installTimerRef.current !== null) {
         window.clearTimeout(installTimerRef.current);
         installTimerRef.current = null;
@@ -250,6 +354,7 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
         isInstalling,
         isInstalled,
         isIos,
+        installGuidance,
         promptInstall,
         updateAvailable,
         applyUpdate,
@@ -287,15 +392,15 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
                 {installNotice === "installing"
                   ? "Installing BunkBudget..."
                   : installNotice === "installed"
-                  ? "BunkBudget installed"
+                  ? "BunkBudget is installed"
                   : "Install started"}
               </p>
               <p className="text-[11px] text-[var(--ink-secondary)]">
                 {installNotice === "installing"
-                  ? "Chrome builds the app in the background (5-20s)."
+                  ? "Your browser is setting up the app (Android Chrome/Edge takes 5-20s)."
                   : installNotice === "installed"
-                  ? "Open it anytime from your home screen or app drawer."
-                  : "Check your home screen or app drawer in a moment."}
+                  ? "Open it anytime from your home screen, dock, or app drawer."
+                  : "Check your home screen, dock, or app drawer in a moment."}
               </p>
             </div>
           </div>

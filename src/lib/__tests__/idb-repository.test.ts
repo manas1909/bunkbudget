@@ -19,6 +19,7 @@ import {
   updateLog,
   updateSettings,
   updateSubject,
+  updateTimetableSlot,
 } from "../repository";
 
 beforeEach(async () => {
@@ -315,5 +316,55 @@ describe("IndexedDB repository persistence & CRUD", () => {
     const oldState = await getWorkspaceState(existingSem.id);
     expect(oldState.subjects).toHaveLength(1);
     expect(oldState.subjects[0].stats.present).toBe(20);
+  });
+
+  it("updates timetable slots inline while preserving linked attendance logs", async () => {
+    const sem = await createSemester({ name: "Sem 5" });
+    const sub1 = await createSubject({
+      semesterId: sem.id,
+      courseCode: "CS301",
+      courseName: "Operating Systems",
+    });
+    const sub2 = await createSubject({
+      semesterId: sem.id,
+      courseCode: "CS302",
+      courseName: "OS Lab",
+    });
+
+    const slot = await createTimetableSlot({
+      semesterId: sem.id,
+      subjectId: sub1.id,
+      dayOfWeek: 2,
+      startTime: "10:00",
+      endTime: "11:00",
+      slotLabel: "Lecture",
+      sessionCount: 1,
+    });
+
+    await createOrUpsertLog({
+      subjectId: sub1.id,
+      timetableSlotId: slot.id,
+      logDate: "2026-12-01",
+      status: "PRESENT",
+    });
+
+    const updated = await updateTimetableSlot(slot.id, {
+      subjectId: sub2.id,
+      startTime: "14:00",
+      endTime: "16:00",
+      slotLabel: "Lab",
+      sessionCount: 2,
+    });
+
+    expect(updated).not.toBeNull();
+    expect(updated?.courseCode).toBe("CS302");
+    expect(updated?.startTime).toBe("14:00");
+    expect(updated?.endTime).toBe("16:00");
+    expect(updated?.slotLabel).toBe("Lab");
+    expect(updated?.sessionCount).toBe(2);
+
+    const logs = await listLogs({ subjectId: sub1.id });
+    expect(logs).toHaveLength(1);
+    expect(logs[0].timetableSlotId).toBe(slot.id);
   });
 });

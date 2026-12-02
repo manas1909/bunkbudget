@@ -822,6 +822,7 @@ export function TodayClient({
       settings={state.settings}
       semesters={state.semesters}
       activeSemester={state.activeSemester}
+      todayUnloggedCount={state.todayUnloggedCount}
       showOdMlToggle={showOdMlToggle}
       onSettingsChange={(nextSettings) => {
         setState((prev) => ({ ...prev, settings: nextSettings }));

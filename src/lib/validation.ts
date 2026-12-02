@@ -131,6 +131,15 @@ export const createTimetableSlotSchema = z.object({
   sessionCount: sessionCountSchema,
 });
 
+export const updateTimetableSlotSchema = z.object({
+  subjectId: z.number().int().positive().optional(),
+  dayOfWeek: z.number().int().min(1).max(6).optional(),
+  startTime: timeStringSchema.optional(),
+  endTime: endTimeStringSchema.optional(),
+  slotLabel: cleanOptionalText(40).optional(),
+  sessionCount: z.number().int().min(1).max(6).optional(),
+});
+
 export const createLogSchema = z.object({
   subjectId: z.number().int().positive(),
   timetableSlotId: z.number().int().positive().nullable().optional(),

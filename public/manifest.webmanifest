@@ -9,6 +9,35 @@
   "orientation": "any",
   "background_color": "#F8F7F4",
   "theme_color": "#1D4ED8",
+  "categories": ["education", "productivity", "utilities"],
+  "shortcuts": [
+    {
+      "name": "Today's Classes",
+      "short_name": "Today",
+      "description": "Mark today's scheduled classes",
+      "url": "/today",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Weekly Timetable",
+      "short_name": "Timetable",
+      "description": "View or edit your weekly class schedule",
+      "url": "/timetable",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
   "icons": [
     {
       "src": "/icons/icon-192.png",

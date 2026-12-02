@@ -74,6 +74,7 @@ export interface WorkspaceState {
   subjects: SubjectWithStats[];
   overallStats: SemesterStats;
   timetableSlots: TimetableSlot[];
+  todayUnloggedCount: number;
 }
 
 export interface BackupPayload {
@@ -196,6 +197,7 @@ export const EMPTY_WORKSPACE_STATE: WorkspaceState = {
   subjects: [],
   overallStats: computeSemesterStats([], DEFAULT_SETTINGS),
   timetableSlots: [],
+  todayUnloggedCount: 0,
 };
 
 const SETTINGS_KEY = "settings";
@@ -776,6 +778,68 @@ export async function createTimetableSlot(input: {
   };
 }
 
+export async function updateTimetableSlot(
+  id: number,
+  input: {
+    subjectId?: number;
+    dayOfWeek?: number;
+    startTime?: string;
+    endTime?: string;
+    slotLabel?: string;
+    sessionCount?: number;
+  }
+): Promise<TimetableSlot | null> {
+  const db = await openDb();
+  const tx = db.transaction(
+    [STORE_SUBJECTS, STORE_TIMETABLE_SLOTS],
+    "readwrite"
+  );
+  const slotStore = tx.objectStore(STORE_TIMETABLE_SLOTS);
+  const existing = (await reqToPromise(slotStore.get(id))) as
+    | StoredTimetableSlot
+    | undefined;
+  if (!existing) {
+    await txDone(tx);
+    return null;
+  }
+
+  const nextSubjectId = input.subjectId ?? existing.subjectId;
+  const sub = (await reqToPromise(
+    tx.objectStore(STORE_SUBJECTS).get(nextSubjectId)
+  )) as StoredSubject | undefined;
+  if (!sub || sub.semesterId !== existing.semesterId) {
+    throw new Error("Subject does not belong to the slot's semester");
+  }
+
+  const updated: StoredTimetableSlot = {
+    id: existing.id,
+    semesterId: existing.semesterId,
+    subjectId: nextSubjectId,
+    dayOfWeek: input.dayOfWeek ?? existing.dayOfWeek,
+    startTime:
+      input.startTime !== undefined
+        ? input.startTime.trim()
+        : existing.startTime,
+    endTime:
+      input.endTime !== undefined ? input.endTime.trim() : existing.endTime,
+    slotLabel:
+      input.slotLabel !== undefined
+        ? input.slotLabel.trim() || "Lecture"
+        : existing.slotLabel,
+    sessionCount: input.sessionCount ?? existing.sessionCount,
+  };
+
+  slotStore.put(updated);
+  await txDone(tx);
+
+  return {
+    ...updated,
+    courseCode: sub.courseCode,
+    courseName: sub.courseName,
+    facultyName: sub.facultyName,
+  };
+}
+
 export async function deleteTimetableSlot(id: number): Promise<boolean> {
   const db = await openDb();
   const tx = db.transaction(
@@ -1125,6 +1189,17 @@ export async function markAllScheduledPresent(
   return createdLogs;
 }
 
+function getLocalTodayDateAndDay(): { todayDate: string; dayOfWeek: number } {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return {
+    todayDate: `${y}-${m}-${d}`,
+    dayOfWeek: now.getDay(),
+  };
+}
+
 export async function getWorkspaceState(
   requestedSemesterId?: number
 ): Promise<WorkspaceState> {
@@ -1152,6 +1227,26 @@ export async function getWorkspaceState(
       ])
     : [[], []];
 
+  let todayUnloggedCount = 0;
+  if (activeSemester && timetableSlots.length > 0) {
+    const { todayDate, dayOfWeek } = getLocalTodayDateAndDay();
+    const todaySlots = timetableSlots.filter((s) => s.dayOfWeek === dayOfWeek);
+    if (todaySlots.length > 0) {
+      const todayLogs = await listLogs({
+        semesterId: activeSemester.id,
+        date: todayDate,
+      });
+      const loggedSlotIds = new Set(
+        todayLogs
+          .map((l) => l.timetableSlotId)
+          .filter((id): id is number => id !== null)
+      );
+      todayUnloggedCount = todaySlots.filter(
+        (s) => !loggedSlotIds.has(s.id)
+      ).length;
+    }
+  }
+
   const overallStats = computeSemesterStats(subjects, settings);
 
   return {
@@ -1161,6 +1256,7 @@ export async function getWorkspaceState(
     subjects,
     overallStats,
     timetableSlots,
+    todayUnloggedCount,
   };
 }
 

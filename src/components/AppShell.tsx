@@ -48,6 +48,7 @@ function AppShellInner({
   settings,
   semesters,
   activeSemester,
+  todayUnloggedCount = 0,
   showOdMlToggle = false,
   onSettingsChange,
   onRefresh,
@@ -56,6 +57,7 @@ function AppShellInner({
   settings: AppSettings;
   semesters: Semester[];
   activeSemester: Semester | null;
+  todayUnloggedCount?: number;
   showOdMlToggle?: boolean;
   onSettingsChange?: (next: AppSettings) => void;
   onRefresh?: () => void;
@@ -224,6 +226,11 @@ function AppShellInner({
                   strokeWidth={1.75}
                 />
                 <span>{item.label}</span>
+                {item.href === "/today" && todayUnloggedCount > 0 && (
+                  <span className="ml-auto rounded-full bg-[var(--accent)] px-1.5 py-0.5 font-mono text-[10px] font-bold text-white tabular-nums">
+                    {todayUnloggedCount}
+                  </span>
+                )}
               </Link>
             );
           })}
@@ -289,12 +296,19 @@ function AppShellInner({
                     : "text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink)]"
                 }`}
               >
-                <Icon
-                  className={`h-[18px] w-[18px] shrink-0 ${
-                    active ? "text-[var(--accent)]" : "text-[var(--ink-muted)]"
-                  }`}
-                  strokeWidth={1.75}
-                />
+                <span className="relative flex items-center justify-center">
+                  <Icon
+                    className={`h-[18px] w-[18px] shrink-0 ${
+                      active ? "text-[var(--accent)]" : "text-[var(--ink-muted)]"
+                    }`}
+                    strokeWidth={1.75}
+                  />
+                  {item.href === "/today" && todayUnloggedCount > 0 && (
+                    <span className="absolute -right-2 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[var(--accent)] px-1 font-mono text-[9px] font-bold text-white tabular-nums">
+                      {todayUnloggedCount}
+                    </span>
+                  )}
+                </span>
                 <span>{item.label}</span>
               </Link>
             );
@@ -514,11 +528,16 @@ function AppShellInner({
                 }`}
               >
                 <span
-                  className={`flex items-center justify-center rounded-full px-3 py-0.5 transition-colors ${
+                  className={`relative flex items-center justify-center rounded-full px-3 py-0.5 transition-colors ${
                     active ? "bg-[var(--accent-soft)]" : ""
                   }`}
                 >
                   <Icon className="h-4 w-4" strokeWidth={active ? 2 : 1.75} />
+                  {item.href === "/today" && todayUnloggedCount > 0 && (
+                    <span className="absolute right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[var(--accent)] px-1 font-mono text-[9px] font-bold text-white tabular-nums">
+                      {todayUnloggedCount}
+                    </span>
+                  )}
                 </span>
                 <span>{item.label}</span>
               </Link>
@@ -542,6 +561,7 @@ export function AppShell(props: {
   settings: AppSettings;
   semesters: Semester[];
   activeSemester: Semester | null;
+  todayUnloggedCount?: number;
   showOdMlToggle?: boolean;
   onSettingsChange?: (next: AppSettings) => void;
   onRefresh?: () => void;

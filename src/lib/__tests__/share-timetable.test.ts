@@ -85,6 +85,7 @@ describe("shareable class timetable encoding", () => {
           courseName: "Computer Organization",
         },
       ],
+      todayUnloggedCount: 0,
     };
 
     const payload = buildSharedTimetableFromWorkspace(state);

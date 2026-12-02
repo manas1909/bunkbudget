@@ -36,7 +36,7 @@ A local-first, ERP-accurate college attendance tracker (installable PWA) that ma
    - Optional Opening Balance fields (`openingPresent`, `openingAbsent`, `openingOdMl`, `openingNotEntered`) on any subject for mid-semester onboarding.
 6. **PWA Offline Support & Auto-Updates**
    - Installable on Windows, macOS, Android, and iOS (`manifest.webmanifest` + Service Worker `public/sw.js`).
-   - Network-first page navigation with offline cache fallback and a non-disruptive `"New version available — Reload"` toast when updates ship.
+   - Network-first page navigation with offline cache fallback and a non-disruptive `"New version available - Reload"` toast when updates ship.
 7. **Visual Style**
    - Operate-mode Academic Ledger: Crisp Academic Light mode default + Charcoal Slate Dark Mode toggle.
 

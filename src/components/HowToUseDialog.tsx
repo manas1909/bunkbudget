@@ -16,12 +16,12 @@ const GUIDE_ITEMS = [
   {
     icon: ClipboardPlus,
     title: "1. Set up your semester (any college)",
-    body: "Create a semester and add subjects manually — use Opening Balances if you're starting mid-semester so your existing Present/Absent counts carry over right away. Students at BIT Mesra can also click Paste from ERP on Overview to import the BIT Mesra ERP attendance table in seconds.",
+    body: "Create a semester and add subjects manually - use Opening Balances if you're starting mid-semester so your existing Present/Absent counts carry over right away. Students at BIT Mesra can also click Paste from ERP on Overview to import the BIT Mesra ERP attendance table in seconds.",
   },
   {
     icon: Share2,
     title: "2. Share & import your class timetable",
-    body: "One student in your batch adds the subjects and Mon–Sat timetable once, then taps Share Timetable (on Timetable or Settings) to send a link to your class group. Classmates import the entire setup in 1 tap — zero personal attendance counts are ever shared.",
+    body: "One student in your batch adds the subjects and Mon–Sat timetable once, then taps Share Timetable (on Timetable or Settings) to send a link to your class group. Classmates import the entire setup in 1 tap - zero personal attendance counts are ever shared.",
   },
   {
     icon: CheckCircle2,

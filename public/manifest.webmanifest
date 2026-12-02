@@ -2,6 +2,7 @@
   "name": "BunkBudget - College Attendance Tracker",
   "short_name": "BunkBudget",
   "description": "Local-first college attendance tracker with subject-wise 75% safe-to-miss math, timetable check-ins, ERP import, and offline support.",
+  "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

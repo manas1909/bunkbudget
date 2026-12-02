@@ -2,14 +2,14 @@
 
 **Local-first, ERP-accurate college attendance tracker (Installable Offline PWA).**
 
-Originally built for students at **BIT Mesra** and designed to work for **students at any college or university**. Track every subject's attendance percentage, see exactly how many classes you can safely miss or must attend to stay eligible, keep dated proof logs with notes, and share your section's timetable with classmates in one tap — with **zero login**, **zero database setup**, and **full offline support**.
+Originally built for students at **BIT Mesra** and designed to work for **students at any college or university**. Track every subject's attendance percentage, see exactly how many classes you can safely miss or must attend to stay eligible, keep dated proof logs with notes, and share your section's timetable with classmates in one tap - with **zero login**, **zero database setup**, and **full offline support**.
 
 ---
 
 ## Key Features
 
 - **100% On-Device & Private**: Everything is stored locally in your browser's IndexedDB (`bunkbudget-db`) with `navigator.storage.persist()` protection. No accounts, no servers holding student records.
-- **Installable Desktop & Mobile App (PWA)**: Install on Windows, macOS, Android, or iOS (`Add to Home Screen`) and use offline inside lecture halls. Updates deploy automatically with a non-disruptive `New version available — Reload` banner.
+- **Installable Desktop & Mobile App (PWA)**: Install on Windows, macOS, Android, or iOS (`Add to Home Screen`) and use offline inside lecture halls. Updates deploy automatically with a non-disruptive `New version available - Reload` banner.
 - **Exact Attendance & Margin Math**:
   - `totalHeld = Present + Absent + OD/ML` (`Not Entered` and `Cancelled` are excluded).
   - Subject-wise and weighted semester aggregate percentages (`Strict %` and optional `+ OD/ML %`).
@@ -27,11 +27,11 @@ Originally built for students at **BIT Mesra** and designed to work for **studen
 
 ## For Students at Any College (Things to Keep in Mind)
 
-Every core feature in BunkBudget works at **any university or college** — keep these few points in mind:
+Every core feature in BunkBudget works at **any university or college** - keep these few points in mind:
 
 1. **Setting Up Subjects (`Paste from ERP` vs. Manual / Timetable Link)**
    - **Paste from ERP** parses **BIT Mesra's ERP** 11/12-column attendance table format specifically.
-   - If you study at another college, simply add your subjects manually on Overview — use the optional **Opening Balances** (`Present`, `Absent`, `OD/ML`) if you're starting mid-semester so your existing counts carry over immediately.
+   - If you study at another college, simply add your subjects manually on Overview - use the optional **Opening Balances** (`Present`, `Absent`, `OD/ML`) if you're starting mid-semester so your existing counts carry over immediately.
    - Even faster for a batch: **one student** adds the subjects and Mon–Sat timetable once and shares the **Class Timetable Link** (`Timetable → Share Timetable`) so everyone else sets up in 1 tap.
 2. **Matching Your College's Attendance Policy**
    - Default minimum is **75%** with an **80%** safe buffer target. Open **Settings → Attendance Eligibility Policy** to set any minimum (e.g., `75%`, `80%`, `85%`) and whether approved `OD/ML` (On-Duty / Medical Leave) counts toward eligibility by default.
@@ -46,8 +46,10 @@ Every core feature in BunkBudget works at **any university or college** — keep
 
 ## Install as an App
 
-- **Windows / macOS (Chrome or Edge)**: Open the site and click the **Install** icon in the address bar (or **Install App** in the sidebar / Settings).
-- **Android (Chrome)**: Tap **Install App** banner or browser menu `⋮ → Install app`.
+Install BunkBudget from the **Install** button in the top bar (mobile), sidebar (desktop), or **Settings → Install as App**:
+
+- **Windows / macOS (Chrome or Edge)**: Click the **Install** icon in the address bar or **Install App** in the sidebar / Settings.
+- **Android (Chrome)**: Tap **Install** in the top bar, **Settings → Install as App**, or browser menu `⋮ → Install app`. Chrome builds and installs a native-like WebAPK in the background (typically 5-20 seconds) before the icon appears in your app drawer, while browsers like Brave create an instant home-screen shortcut.
 - **iPhone / iPad (Safari)**: Tap the **Share** button → **Add to Home Screen**.
 
 ---

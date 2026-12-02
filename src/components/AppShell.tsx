@@ -10,6 +10,7 @@ import {
   Database,
   Download,
   LayoutGrid,
+  Loader2,
   Moon,
   Plus,
   Settings,
@@ -62,7 +63,7 @@ function AppShellInner({
 }) {
   const pathname = usePathname();
   const { showToast } = useToast();
-  const { canInstall, promptInstall } = usePwa();
+  const { canInstall, isInstalling, promptInstall } = usePwa();
   const [newSemOpen, setNewSemOpen] = useState(false);
   const [updatingTheme, setUpdatingTheme] = useState(false);
   const [updatingOd, setUpdatingOd] = useState(false);
@@ -230,14 +231,24 @@ function AppShellInner({
 
         {/* On-device storage & install footer */}
         <div className="space-y-2 border-t border-[var(--border)] px-4 py-3">
-          {canInstall && (
+          {(canInstall || isInstalling) && (
             <button
               type="button"
+              disabled={isInstalling}
               onClick={() => void promptInstall()}
-              className="flex h-8 w-full items-center justify-center gap-1.5 rounded-lg border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-2.5 text-xs font-semibold text-[var(--accent-ink)] hover:opacity-90 active:scale-[0.98]"
+              className="flex h-8 w-full items-center justify-center gap-1.5 rounded-lg border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-2.5 text-xs font-semibold text-[var(--accent-ink)] hover:opacity-90 disabled:opacity-75 active:scale-[0.98]"
             >
-              <Download className="h-3.5 w-3.5" strokeWidth={1.75} />
-              Install App
+              {isInstalling ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" strokeWidth={2} />
+                  Installing...
+                </>
+              ) : (
+                <>
+                  <Download className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  Install App
+                </>
+              )}
             </button>
           )}
           <div className="flex items-center gap-2 text-xs text-[var(--ink-muted)]">
@@ -391,7 +402,7 @@ function AppShellInner({
               )}
             </div>
 
-            {/* Right controls: Strict vs OD/ML (shown when OD/ML exists or enabled) + Theme */}
+            {/* Right controls: Strict vs OD/ML (shown when OD/ML exists or enabled) + Mobile Install + Theme */}
             <div className="flex shrink-0 items-center gap-2">
               {(showOdMlToggle || settings.includeOdMl) && (
                 <div
@@ -426,6 +437,26 @@ function AppShellInner({
                     <span className="hidden sm:inline">+ OD/ML</span>
                   </button>
                 </div>
+              )}
+
+              {(canInstall || isInstalling) && (
+                <button
+                  type="button"
+                  disabled={isInstalling}
+                  onClick={() => void promptInstall()}
+                  aria-label="Install BunkBudget app"
+                  title="Install BunkBudget app"
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[var(--accent)]/30 bg-[var(--accent-soft)] text-xs font-semibold text-[var(--accent-ink)] transition-colors duration-150 hover:opacity-90 disabled:opacity-75 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:h-9 sm:w-auto sm:px-2.5 lg:hidden"
+                >
+                  {isInstalling ? (
+                    <Loader2 className="h-4 w-4 shrink-0 animate-spin" strokeWidth={2} />
+                  ) : (
+                    <Download className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+                  )}
+                  <span className="hidden sm:inline">
+                    {isInstalling ? "Installing..." : "Install"}
+                  </span>
+                </button>
               )}
 
               <button

@@ -1,4 +1,4 @@
-const CACHE_VERSION = "bunkbudget-a4c26ea1ea07";
+const CACHE_VERSION = "bunkbudget-b80f746d5d18";
 const APP_SHELL_URLS = [
   "/",
   "/today",

@@ -13,6 +13,7 @@ import {
   FileSpreadsheet,
   Github,
   Linkedin,
+  Loader2,
   Mail,
   Plus,
   Share2,
@@ -50,8 +51,14 @@ function SettingsBody({
 }) {
   const router = useRouter();
   const { showToast } = useToast();
-  const { canInstall, isInstalled, isIos, promptInstall, storagePersisted } =
-    usePwa();
+  const {
+    canInstall,
+    isInstalling,
+    isInstalled,
+    isIos,
+    promptInstall,
+    storagePersisted,
+  } = usePwa();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [minPct, setMinPct] = useState(String(state.settings.minPercentage));
@@ -300,6 +307,64 @@ function SettingsBody({
           back up your data.
         </p>
       </div>
+
+      {/* Developer Credit */}
+      <section
+        aria-label="Developer"
+        className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5"
+      >
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--accent)]/25 bg-[var(--accent-soft)] font-mono text-sm font-bold text-[var(--accent-ink)]">
+              MS
+            </div>
+            <div className="min-w-0">
+              <h2 className="text-sm font-semibold text-[var(--ink)]">
+                Manas Sanchetee
+              </h2>
+              <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
+                Designed &amp; built BunkBudget
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2 sm:flex sm:shrink-0 sm:items-center">
+            <a
+              href="https://github.com/manas1909"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3 text-xs font-medium text-[var(--ink)] transition-colors hover:bg-[var(--surface-hover)] active:scale-[0.98] sm:h-8"
+            >
+              <Github className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+              <span>GitHub</span>
+              <ExternalLink
+                className="hidden h-3 w-3 text-[var(--ink-muted)] sm:inline"
+                strokeWidth={1.75}
+              />
+            </a>
+            <a
+              href="https://www.linkedin.com/in/manas1909/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3 text-xs font-medium text-[var(--ink)] transition-colors hover:bg-[var(--surface-hover)] active:scale-[0.98] sm:h-8"
+            >
+              <Linkedin className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+              <span>LinkedIn</span>
+              <ExternalLink
+                className="hidden h-3 w-3 text-[var(--ink-muted)] sm:inline"
+                strokeWidth={1.75}
+              />
+            </a>
+            <a
+              href="mailto:endcode09@gmail.com"
+              className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3 text-xs font-medium text-[var(--ink)] transition-colors hover:bg-[var(--surface-hover)] active:scale-[0.98] sm:h-8"
+            >
+              <Mail className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+              <span>Email</span>
+            </a>
+          </div>
+        </div>
+      </section>
 
       {/* How to Use BunkBudget */}
       <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
@@ -573,6 +638,8 @@ function SettingsBody({
               <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
                 {isInstalled
                   ? "BunkBudget is installed and runs offline with automatic updates."
+                  : isInstalling
+                  ? "Installing in the background. Chrome on Android may take 5-20 seconds to finish building the app."
                   : isIos
                   ? "On iPhone or iPad: tap the Share button in Safari, then choose Add to Home Screen."
                   : canInstall
@@ -586,6 +653,11 @@ function SettingsBody({
             <span className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-[var(--safe-border)] bg-[var(--safe-bg)] px-3 text-xs font-semibold text-[var(--safe-ink)]">
               <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.75} />
               Installed as App
+            </span>
+          ) : isInstalling ? (
+            <span className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-3 text-xs font-semibold text-[var(--accent-ink)]">
+              <Loader2 className="h-3.5 w-3.5 animate-spin" strokeWidth={2} />
+              Installing...
             </span>
           ) : canInstall ? (
             <button
@@ -721,64 +793,6 @@ function SettingsBody({
               Erase All Device Data
             </button>
           )}
-        </div>
-      </section>
-
-      {/* Developer Credit */}
-      <section
-        aria-label="Developer"
-        className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5"
-      >
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3.5">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--accent)]/25 bg-[var(--accent-soft)] font-mono text-sm font-bold text-[var(--accent-ink)]">
-              MS
-            </div>
-            <div className="min-w-0">
-              <h2 className="text-sm font-semibold text-[var(--ink)]">
-                Manas Sanchetee
-              </h2>
-              <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
-                Designed &amp; built BunkBudget
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-3 gap-2 sm:flex sm:shrink-0 sm:items-center">
-            <a
-              href="https://github.com/manas1909"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3 text-xs font-medium text-[var(--ink)] transition-colors hover:bg-[var(--surface-hover)] active:scale-[0.98] sm:h-8"
-            >
-              <Github className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
-              <span>GitHub</span>
-              <ExternalLink
-                className="hidden h-3 w-3 text-[var(--ink-muted)] sm:inline"
-                strokeWidth={1.75}
-              />
-            </a>
-            <a
-              href="https://www.linkedin.com/in/manas1909/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3 text-xs font-medium text-[var(--ink)] transition-colors hover:bg-[var(--surface-hover)] active:scale-[0.98] sm:h-8"
-            >
-              <Linkedin className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
-              <span>LinkedIn</span>
-              <ExternalLink
-                className="hidden h-3 w-3 text-[var(--ink-muted)] sm:inline"
-                strokeWidth={1.75}
-              />
-            </a>
-            <a
-              href="mailto:endcode09@gmail.com"
-              className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3 text-xs font-medium text-[var(--ink)] transition-colors hover:bg-[var(--surface-hover)] active:scale-[0.98] sm:h-8"
-            >
-              <Mail className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
-              <span>Email</span>
-            </a>
-          </div>
         </div>
       </section>
 

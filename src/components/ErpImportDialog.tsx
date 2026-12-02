@@ -164,7 +164,7 @@ export function ErpImportDialog({
         <div className="flex items-start gap-2.5 rounded-lg border border-[var(--info-border)] bg-[var(--info-bg)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--info-ink)]">
           <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
           <span>
-            <strong>Built for BIT Mesra ERP</strong> — students from other
+            <strong>Built for BIT Mesra ERP</strong> - students from other
             colleges can add subjects manually (with optional Opening Balances
             for mid-semester setup) or import a classmate&apos;s Timetable Link.
           </span>

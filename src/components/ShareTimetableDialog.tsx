@@ -70,7 +70,7 @@ export function ShareTimetableDialog({
       showToast("Timetable link copied");
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      showToast("Copy failed — select and copy the link manually", "error");
+      showToast("Copy failed - select and copy the link manually", "error");
     }
   }
 
@@ -181,7 +181,7 @@ export function ShareTimetableDialog({
         <div className="flex items-start gap-2.5 rounded-lg border border-[var(--safe-border)] bg-[var(--safe-bg)] px-3.5 py-2.5 text-xs text-[var(--safe-ink)]">
           <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
           <span>
-            Only subjects &amp; weekly timetable are shared — your attendance
+            Only subjects &amp; weekly timetable are shared - your attendance
             counts, logs, and notes are never included.
           </span>
         </div>

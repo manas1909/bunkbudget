@@ -59,7 +59,7 @@ const PROOF_ITEMS = [
   },
   {
     title: "1-Tap Class Timetable Share",
-    body: "Set up your section's subjects and weekly timetable once — classmates import in 1 tap with zero personal counts.",
+    body: "Set up your section's subjects and weekly timetable once - classmates import in 1 tap with zero personal counts.",
   },
   {
     title: "Works Offline, Zero Login",
@@ -500,7 +500,7 @@ export function OnboardingView({
               </h1>
               <p className="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-[15px]">
                 Custom attendance rules, dated proof logs, and an installable
-                offline app for phone &amp; laptop — zero login, saved
+                offline app for phone &amp; laptop - zero login, saved
                 privately on your device.
               </p>
             </div>

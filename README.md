@@ -1,86 +1,99 @@
 # BunkBudget
 
-**Local-first, ERP-accurate college attendance tracker (Installable Offline PWA).**
+Every college student does the same 8 AM mental math before deciding whether to get out of bed: how many lectures can I skip this week without dropping under 75%? Campus ERP portals rarely give you that number, and most attendance apps ask for an account, lose counts on 2-hour labs, or break the moment you lose signal inside a lecture hall.
 
-Originally built for students at **BIT Mesra** and designed to work for **students at any college or university**. Track every subject's attendance percentage, see exactly how many classes you can safely miss or must attend to stay eligible, keep dated proof logs with notes, and share your section's timetable with classmates in one tap - with **zero login**, **zero database setup**, and **full offline support**.
+BunkBudget is a local-first, offline-capable attendance tracker built originally for BIT Mesra and designed to work at any college or university. Live at [bunkbudget.vercel.app](https://bunkbudget.vercel.app), it runs completely inside your browser with no sign-up and no backend database.
 
----
+## How a normal day works in the app
 
-## Key Features
+**Overview (`/`)** lists every subject with its live percentage, progress bar, and margin badge (`Safe to miss 4` or `Attend next 3 for 75%`). Each row has `+P` and `+A` buttons that update your count immediately and pop an Undo toast if your thumb slips. When a semester fills up, you can filter by risk state (`All`, `At Risk`, `On Edge`, `Pending NE`) or sort by lowest percentage, most safe skips, or course code.
 
-- **100% On-Device & Private**: Everything is stored locally in your browser's IndexedDB (`bunkbudget-db`) with `navigator.storage.persist()` protection. No accounts, no servers holding student records.
-- **Installable Desktop & Mobile App (PWA)**: Install on Windows, macOS, Linux, Android, or iOS with app icon shortcuts (`Today`, `Timetable`), an install status banner across browsers, and offline support inside lecture halls. Updates deploy automatically with a non-disruptive `New version available - Reload` banner.
-- **Exact Attendance & Margin Math**:
-  - `totalHeld = Present + Absent + OD/ML` (`Not Entered` and `Cancelled` are excluded).
-  - Subject-wise and weighted semester aggregate percentages (`Strict %` and optional `+ OD/ML %`).
-  - Instant **"Safe to miss X"** and **"Attend next X for Y%"** margin badges, plus Overview sorting by default order, lowest percentage, most safe skips, or course code.
-  - Per-subject `Exclude from overall` toggle for audit/activity courses (e.g., NSS).
-- **1-Tap Daily Marking & 2-Hour Labs**:
-  - Instant `+P` / `+A` buttons with Undo toast on Overview, plus an unmarked-class badge on the **Today** tab.
-  - Weekly Mon–Sat Timetable with inline slot editing, configurable `Sessions` (`1`–`6`) for 2-hour labs/double lectures, and **Mark All Scheduled Present** on the Today tab.
-  - Dated logs with editable notes so you have clear proof when verifying faculty attendance records.
-- **1-Tap Class Timetable Share**: Generate a compressed `#tt=...` URL containing *only* subjects and weekly timetable slots (zero personal attendance counts or logs) so classmates can import the entire semester in 1 click without overwriting existing data.
-- **Backups & Cross-Device Transfer**: Export/restore full JSON backups (5 MB size-capped & schema-validated) with a **Last backup** freshness indicator in Settings, export CSVs (with spreadsheet formula neutralization), share backups to WhatsApp/Drive/Telegram via the mobile Share Sheet, or wipe everything in two taps with **Erase All Device Data**.
-- **BIT Mesra ERP Importer**: Copy-paste your BIT Mesra ERP attendance table into **Paste from ERP** to bulk-import all subjects and opening counts in seconds.
+**Today (`/today`)** loads the classes scheduled for today (or any past date you pick) from your weekly timetable. You can mark each slot as Present, Absent, OD/ML, or Cancelled, attach a dated note as proof in case faculty records disagree later, log extra unscheduled classes, or hit **Mark All Scheduled Present** after a full day. Whenever today still has unmarked classes, the Today tab shows a live count badge.
 
----
+**Timetable (`/timetable`)** covers Monday through Saturday. Each slot holds a subject, start and end times, a type (`Lecture`, `Lab`, or `Tutorial`), and a session weight (`1` to `6`, so a 2-hour lab counts as 2 sessions in your percentage math). You can edit any slot inline without deleting it, and removing a slot keeps all past attendance logs intact.
 
-## For Students at Any College (Things to Keep in Mind)
+**Subject detail (`/subject`)** shows the complete dated log history for a course with search and status filters. If an ERP import brought in `Not Entered` sessions, you can resolve them to Present or Absent in one click until the pending count hits zero.
 
-Every core feature in BunkBudget works at **any university or college** - keep these few points in mind:
+**Settings (`/settings`)** lets you change the minimum required percentage (default `75%`), set a safe warning buffer (default `80%`), toggle whether approved OD/ML counts toward your primary percentage, and manage multiple semesters across your degree.
 
-1. **Setting Up Subjects (`Paste from ERP` vs. Manual / Timetable Link)**
-   - **Paste from ERP** parses **BIT Mesra's ERP** 11/12-column attendance table format specifically.
-   - If you study at another college, simply add your subjects manually on Overview - use the optional **Opening Balances** (`Present`, `Absent`, `OD/ML`) if you're starting mid-semester so your existing counts carry over immediately.
-   - Even faster for a batch: **one student** adds the subjects and Mon–Sat timetable once and shares the **Class Timetable Link** (`Timetable → Share Timetable`) so everyone else sets up in 1 tap.
-2. **Matching Your College's Attendance Policy**
-   - Default minimum is **75%** with an **80%** safe buffer target. Open **Settings → Attendance Eligibility Policy** to set any minimum (e.g., `75%`, `80%`, `85%`) and whether approved `OD/ML` (On-Duty / Medical Leave) counts toward eligibility by default.
-3. **Device Storage & Moving Between Phone and Laptop**
-   - Because there is no login or cloud database, your data lives inside the browser/installed app on the device you entered it on.
-   - To move or back up your history between your laptop and phone, use **Settings → Share Backup (WhatsApp / Drive)** or **Download Full JSON Backup**, then **Restore from JSON Backup** on the other device.
-   - Using a shared hostel or lab PC? Tap **Settings → Erase All Device Data** when you're done to permanently wipe your records from that browser.
-4. **Hardened Client-Side Security**
-   - Ships with strict `Content-Security-Policy`, `Strict-Transport-Security`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy`, same-origin Service Worker caching, CSV formula-injection neutralization, and `0` known dependency vulnerabilities (`npm audit`).
+## Getting your timetable set up
 
----
+1. Paste straight from BIT Mesra's ERP attendance table. BunkBudget parses both browser tab-separated rows and whitespace-separated text (up to 50 subjects), previews the counts, and flags anomalies such as unentered labs where `Present = 0` and `Absent = Not Entered`.
+2. Add subjects manually with opening balances. If you attend another college or start mid-semester, enter your existing Present, Absent, OD/ML, and Not Entered totals when creating each subject.
+3. Import a classmate's timetable link in one tap. One student sets up the semester's subjects and weekly timetable once, then clicks Share Timetable. BunkBudget packs the subjects and slots into a compact tuple, compresses it in the browser with `CompressionStream("deflate-raw")`, and puts the result into the URL hash (`#tt=v1z....`). Sending that link on WhatsApp lets classmates import the entire semester without overwriting their own data. Personal attendance counts and notes are never included in the link.
 
-## Install as an App
+## The math and storage model
 
-Install BunkBudget from the **Install** button in the top bar (mobile), sidebar (desktop), or **Settings → Install as App**. BunkBudget shows a **"BunkBudget is installed"** confirmation across supported browsers and OSes:
+BunkBudget matches standard college ERP rules:
 
-- **Android (Chrome / Edge / Samsung Internet / Opera)**: Tap **Install** or browser menu `⋮ → Install app`. Android builds and installs the app in the background (typically 5-20 seconds) to both your **Home Screen** and **App Drawer**.
-- **Android (Brave / Firefox)**: Tap **Install** or browser menu `⋮ → Add to Home screen` (or `Install` in Firefox). Note that Brave and Firefox create a **Home Screen** shortcut only rather than an App Drawer entry due to browser privacy/WebAPK differences.
-- **Windows / macOS / Linux (Chrome / Edge / Brave / Opera)**: Click **Install** in the address bar or sidebar / Settings to run BunkBudget in its own desktop window. (Desktop Firefox does not support native PWA installation.)
-- **macOS (Safari)**: Open **File → Add to Dock** (or **Share → Add to Dock**).
-- **iPhone / iPad (Safari & iOS browsers)**: Tap **Share → Add to Home Screen**.
+```text
+totalHeld = Present + Absent + OD/ML
+Strict %  = (Present / totalHeld) * 100
++ OD/ML % = ((Present + OD/ML) / totalHeld) * 100
+```
 
----
+`Not Entered` and `Cancelled` entries are excluded from `totalHeld`. Any subject marked `Exclude from overall` (such as NSS or audit activities) still tracks its own counts while staying out of the weighted semester aggregate. If you have zero OD/ML entries anywhere, the header `Strict % | + OD/ML` switch stays hidden to keep the bar clean.
 
-## Deploy Your Own (Free on Vercel)
+Everything lives in your browser's IndexedDB (`bunkbudget-db`) across five object stores (`meta`, `semesters`, `subjects`, `timetable_slots`, `attendance_logs`), backed by `navigator.storage.persist()` so the browser avoids evicting your data under storage pressure. Because there is no server copy, Settings includes a **Last backup** freshness badge, one-tap JSON backup downloads, mobile Share Sheet export (WhatsApp, Google Drive, Telegram), spreadsheet-safe CSV exports, and **Erase All Device Data** for shared lab computers.
 
-BunkBudget builds as a 100% static Next.js export (`output: "export"`):
+## Installing on your phone or laptop
 
-1. Push this repository to GitHub.
-2. Go to [vercel.com/new](https://vercel.com/new), import the repository, and click **Deploy** (zero environment variables required).
-3. Every future `git push` automatically deploys and notifies installed users of the update.
+BunkBudget is a static Progressive Web App (`manifest.webmanifest` plus a build-stamped Service Worker in `public/sw.js`). Once installed, pages load offline from cache and long-pressing the app icon opens shortcuts straight to **Today's Classes** or **Weekly Timetable**. When a new version deploys, a quiet **New version available** banner offers a one-tap reload.
 
----
+Different browsers handle installation differently on mobile and desktop:
 
-## Local Development
+| Platform & Browser | How to install | Where it appears |
+| --- | --- | --- |
+| Android (Chrome, Edge, Samsung Internet, Opera) | Tap **Install** in the top bar or browser menu (`Install app`) | Home Screen and App Drawer (Android builds the WebAPK in 5-20s in the background) |
+| Android (Brave, Firefox) | Tap **Install** or browser menu (`Add to Home screen` / `Install`) | Home Screen shortcut only (Brave and Firefox skip Google's WebAPK service by design) |
+| iPhone & iPad (Safari and iOS browsers) | Tap **Share** then **Add to Home Screen** | Home Screen |
+| macOS (Safari) | Open **File** then **Add to Dock** (or **Share** then **Add to Dock**) | Dock and Applications |
+| Windows, macOS, Linux (Chrome, Edge, Brave, Opera) | Click the address bar install icon or **Install App** in the sidebar | Standalone desktop window (Desktop Firefox has no native PWA install) |
+
+BunkBudget shows a live **Installing BunkBudget...** status pill during background WebAPK builds and confirms with **BunkBudget is installed** across browsers using `appinstalled`, display-mode media queries, and first standalone launch detection.
+
+## Security and privacy
+
+No personal attendance records, class notes, or ERP pastes ever leave your device. Every import path validates inputs with Zod schemas (`src/lib/validation.ts`), JSON backup uploads are capped at 5 MB, CSV exports neutralize formula-injection prefixes (`=`, `+`, `-`, `@`, tab, carriage return), and `vercel.json` enforces strict `Content-Security-Policy`, `Strict-Transport-Security`, `X-Frame-Options: DENY`, `Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy`, and `X-Content-Type-Options: nosniff` headers. Same-origin caching is enforced inside `src/sw-template.js`.
+
+## Project layout
+
+```text
+src/
+  app/                Next.js App Router static pages (/, /today, /timetable, /subject, /settings)
+  components/         Client views, AppShell navigation, dialogs, and PwaProvider
+  lib/
+    attendance-math.ts   Percentage, safe-to-miss, and recovery calculations
+    erp-parser.ts        BIT Mesra ERP table parser (TSV and whitespace)
+    share-timetable.ts   Deflate-raw URL hash encoder and decoder (#tt=)
+    idb.ts               IndexedDB setup and persistent storage helper
+    repository.ts        Local CRUD, backup export/import, CSV export, and workspace state
+    optimistic.ts        Instant +P / +A UI delta helpers
+    validation.ts        Zod schemas, CSV formula sanitization, and string cleaning
+    __tests__/           27 Vitest tests backed by fake-indexeddb
+  sw-template.js      Service worker template stamped at build time
+public/
+  manifest.webmanifest   PWA metadata, icons, and Today/Timetable shortcuts
+  sw.js                  Generated service worker with content-hashed cache version
+scripts/
+  stamp-sw.mjs           Stamps CACHE_VERSION into public/sw.js before next build
+  generate-assets.mjs    Generates PNG app icons and Open Graph preview image
+```
+
+## Local development and deployment
+
+BunkBudget uses Next.js 16 (App Router with `output: "export"`), React 19, TypeScript, Tailwind CSS v4, Lucide icons, Motion, Zod 4, and Vitest 5 with `fake-indexeddb`.
 
 ```bash
 npm install
-npm run dev        # Start Next.js dev server
-npm test           # Run Vitest unit, IndexedDB & security tests
-npm run typecheck  # Run TypeScript strict type check (tsc --noEmit)
-npm run build      # Stamps public/sw.js and outputs static site to out/
+npm run dev        # Start local Next.js dev server
+npm test           # Run Vitest unit, IndexedDB, parser, and security tests
+npm run typecheck  # Run strict TypeScript check (tsc --noEmit)
+npm run build      # Stamp public/sw.js and export static site to out/
 ```
 
----
+To host your own copy on Vercel, push the repository to GitHub, import it at [vercel.com/new](https://vercel.com/new), and deploy with no environment variables required.
 
-## Tech Stack
+## Author
 
-- **Framework**: Next.js 16 (App Router, static `output: "export"`), React 19, TypeScript
-- **Styling & Motion**: Tailwind CSS v4, Lucide icons, Motion (`motion/react`)
-- **Storage, Validation & Security**: Browser IndexedDB, Zod 4, strict `vercel.json` CSP & security headers
-- **Testing**: Vitest 5 + `fake-indexeddb`
+Designed and built by **Manas Sanchetee** ([GitHub](https://github.com/manas1909) | [LinkedIn](https://www.linkedin.com/in/manas1909/) | [Email](mailto:endcode09@gmail.com)).
